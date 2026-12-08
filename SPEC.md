@@ -1,0 +1,87 @@
+# Compa — build spec v1
+
+Living copy: https://claude.ai/artifact/NykVEgJLXZ12GLqNF9keF6 · Mockups: https://claude.ai/artifact/1kCjsCCdb2WBTJLUcbpiUK (Historia B for browsing, the "Compa" row for the flows)
+
+Compa is a bilingual (English/Spanish) catalog and inquiry tool for people selling their own things through WhatsApp groups. Any seller signs up, adds pieces from their phone, and shares one link. Buyers browse, shortlist, say how they want the pieces and how they'd like to pay; the seller decides who gets payment details. First sale: compa.danisbuilding.cc.
+
+## Decisions
+
+| Area | Decision |
+| --- | --- |
+| Sellers | Multi-seller. Each seller has their own account, sales, settings and Stripe. |
+| Browsing | Historia B: tap-through stories first (manual advance), then highlight circles and rails by room or category. |
+| Language | Every buyer and seller screen in English and Spanish, EN/ES switch on each. Seller sets a sale's starting language; a buyer's switch persists for the rest of the visit and on return. |
+| Translation | Title and description auto-translated on save (Workers AI), editable; no review step. |
+| Seller contact | Name + phone and/or email (one required). Seller picks a primary channel; buyer messages open WhatsApp (`wa.me`) or email (`mailto:`) accordingly. |
+| Buyer contact | Name + phone and/or email (one required). |
+| Fulfilment | Pickup (a day + window the seller offered, or "suggest another time") or transfer + delivery (street, colonia, CP; seller's delivery fee). |
+| Availability | Seller marks days with Morning 9–12, Afternoon 12–18, Evening 18–21. No cap per slot. |
+| Holds | Seller-only, per piece, optionally for a named buyer. Inquiries never hold anything. |
+| Payment | Buyer states a preferred method; nothing is paid until the seller releases details to that buyer from the buyer panel. |
+| Photos | Background removed in the seller's browser; piece set on a neutral backdrop with soft shadow and thin border; stored in R2. |
+| Seller login | Email magic link (Resend). |
+| Privacy | Aviso de privacidad linked under every form that collects contact details. |
+| Hosting | This repo → one Cloudflare Worker (static assets + API), D1, R2, Workers AI. Free tiers only. |
+| Design | Plain white background (never beige/off-white), black ink, Fraunces display + DM Sans text, minimal, tabs over menus. |
+
+## Flows
+
+Buyer (no account; request page via private link):
+
+1. Sale page `/s/:slug` — stories, then highlights and rails. Heart adds to shortlist; a shortlist pill stays on screen after the first save.
+2. Shortlist sheet — pieces, total, "I'm interested".
+3. Details — name, phone and/or email, pickup or transfer + delivery.
+4. Pickup: day + window from availability, or suggest another time. Delivery: address + fee.
+5. Preferred payment — the seller's enabled methods, for either path. Nothing is charged.
+6. Saved — inquiry stored; WhatsApp or email opens with the message pre-written in the buyer's language.
+7. Request page `/r/:token` — steps (sent, confirmed, pay, pickup/delivery). Released payment details and the card button appear here; "I've paid" notifies the seller.
+
+Seller:
+
+1. Email-link sign-in; first-run settings: name, phone/email, primary channel, UI language, sale starting language, payment methods (Stripe onboarding for card), delivery fee, pickup area.
+2. Add a piece — photos, title, price MXN, category/room, English description; Spanish fills in.
+3. Pieces — list with Available / On hold / Sold.
+4. Availability — month calendar, windows per day, repeat weekly.
+5. Inquiries — by piece or by day; each person: contact, path, slot/address, preferred method, release status.
+6. Buyer panel — message the buyer, hold pieces for them, choose which payment methods to release, take back, mark paid, mark picked up/delivered.
+7. Share — copy the sale link; Open Graph preview (photo, title, price range) shows in WhatsApp.
+
+## Payments
+
+The seller's release is the only gate: no payment details and no card button until the seller releases them to that buyer. Holds never block payment.
+
+| Method | Seller enters | Buyer sees after release | Currency |
+| --- | --- | --- | --- |
+| Card (Stripe) | Connects own Stripe account | "Pay by card" → Stripe Checkout | MXN |
+| SPEI transfer | CLABE, holder, bank | CLABE + copy | MXN |
+| Transfer to debit card | 16-digit card number, holder, bank | Card number + copy | MXN |
+| Cash | Optional note | "Pay at pickup or on delivery" | MXN |
+| Venmo | @handle | Handle + amount | USD at day's rate |
+| Zelle | Email or phone | Contact + amount | USD at day's rate |
+| PayPal | paypal.me link | Link + amount | USD or MXN |
+| Wise | Email or @tag | Details + amount | USD or MXN |
+
+- Buyer panel pre-ticks the buyer's preferred method. "Release" records methods + time and opens WhatsApp/email to the buyer with their request-page link. "Take back" hides them.
+- A completed card payment marks those pieces Sold and expires other open card links for them. Manual methods change status only on the seller's "Mark paid"; the buyer's "I've paid" only notifies.
+- USD amounts: daily MXN→USD rate (Frankfurter/ECB), cached in `fx_rates`, shown as approximate.
+- Stripe Connect: Standard connected accounts, Checkout Sessions as direct charges on the seller's account (seller is merchant of record). No platform fee in v1. Completion via webhook.
+
+## Data model
+
+See `migrations/0001_init.sql` (already applied to the remote D1 `compa`).
+
+## Build order
+
+1. [x] Repo, Worker, D1 (`compa`), R2 (`compa-photos`), deploy, compa.danisbuilding.cc with a bilingual placeholder
+2. [ ] Seller sign-in (email link) and settings, EN/ES throughout
+3. [ ] Pieces: add/edit, photos, background removal, frame, auto-Spanish; list with status
+4. [ ] Buyer sale page (Historia B), item stories, shortlist, link previews
+5. [ ] Availability; interest flow; inquiries; buyer panel; request page
+6. [ ] Payments: manual methods + release; Stripe Connect onboarding, Checkout, webhook
+7. [ ] Aviso de privacidad, Turnstile on the inquiry form, bilingual QA on a phone
+
+## Open items
+
+- Stripe platform owner (likely LVT8 Technical LLC). Confirm with Stripe that a US platform can onboard Mexican Standard accounts for direct charges before step 6.
+- Background-removal library licence (@imgly) — check before step 3; swap if it doesn't fit.
+- Aviso de privacidad text (ES + EN) before launch.

@@ -1,0 +1,48 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "compa",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  "routes": [{ "pattern": "compa.danisbuilding.cc", "custom_domain": true }],
+  "workers_dev": true,
+
+  // Front end built by Vite into ./dist; the Worker answers /api/* and
+  // sale/request pages first (for link-preview tags), assets serve the rest.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "compa",
+      "database_id": "e16c8498-2934-47af-9c93-8af459983259",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "compa-photos" }],
+
+  // Free Workers AI: Spanish/English translation (m2m100)
+  "ai": { "binding": "AI" },
+
+  "vars": {
+    "APP_URL": "https://compa.danisbuilding.cc",
+    // Sender for sign-in links (danisbuilding.cc is already verified in Resend)
+    "MAIL_FROM": "Compa <compa@danisbuilding.cc>",
+    // "true" shows sign-in links on screen instead of emailing (local dev only)
+    "DEV_SHOW_LINKS": "false"
+  }
+
+  // Secrets (npx wrangler secret put NAME):
+  //   RESEND_API_KEY          sign-in emails
+  //   STRIPE_SECRET_KEY       Compa's Stripe Connect platform key
+  //   STRIPE_WEBHOOK_SECRET   Checkout completion webhook
+  //   SESSION_SECRET          signs seller session cookies
+}

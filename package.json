@@ -1,0 +1,24 @@
+{
+  "name": "compa",
+  "version": "0.1.0",
+  "description": "Bilingual catalog and inquiry tool for selling your things through WhatsApp groups",
+  "scripts": {
+    "dev": "vite build --watch & wrangler dev",
+    "build": "vite build",
+    "deploy": "vite build && wrangler deploy",
+    "db:local": "wrangler d1 migrations apply compa --local",
+    "db:remote": "wrangler d1 migrations apply compa --remote"
+  },
+  "dependencies": {
+    "hono": "^5.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.2",
+    "wrangler": "^4.172.0"
+  },
+  "private": true,
+  "type": "module"
+}
