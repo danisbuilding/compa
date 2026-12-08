@@ -84,4 +84,5 @@ See `migrations/0001_init.sql` (already applied to the remote D1 `compa`).
 
 - Stripe platform owner (likely LVT8 Technical LLC). Confirm with Stripe that a US platform can onboard Mexican Standard accounts for direct charges before step 6.
 - Background-removal library licence (@imgly) — check before step 3; swap if it doesn't fit.
+- Resend: danisbuilding.cc is already verified (GatherIQ sends from it). Set RESEND_API_KEY on the compa Worker.
 - Aviso de privacidad text (ES + EN) before launch.
