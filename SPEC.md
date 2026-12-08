@@ -64,7 +64,7 @@ The seller's release is the only gate: no payment details and no card button unt
 - Buyer panel pre-ticks the buyer's preferred method. "Release" records methods + time and opens WhatsApp/email to the buyer with their request-page link. "Take back" hides them.
 - A completed card payment marks those pieces Sold and expires other open card links for them. Manual methods change status only on the seller's "Mark paid"; the buyer's "I've paid" only notifies.
 - USD amounts: daily MXN→USD rate (Frankfurter/ECB), cached in `fx_rates`, shown as approximate.
-- Stripe Connect: Standard connected accounts, Checkout Sessions as direct charges on the seller's account (seller is merchant of record). No platform fee in v1. Completion via webhook.
+- Stripe Connect, same pattern as Vivibra (`danisbuilding/vivibra`, `supabase/functions/stripe-connect-onboard`): `accounts.create` with the seller's country (US, MX, …), `controller: { stripe_dashboard: { type: 'full' }, fees: { payer: 'account' }, losses: { payments: 'stripe' }, requirement_collection: 'stripe' }`, then `accountLinks.create` for onboarding. Checkout Sessions are direct charges on the seller's account; money goes straight to the seller. No platform fee in v1. Completion via Connect webhook. Reuses Vivibra's `STRIPE_CONNECT_SECRET_KEY`.
 
 ## Data model
 
@@ -82,7 +82,6 @@ See `migrations/0001_init.sql` (already applied to the remote D1 `compa`).
 
 ## Open items
 
-- Stripe platform owner (likely LVT8 Technical LLC). Confirm with Stripe that a US platform can onboard Mexican Standard accounts for direct charges before step 6.
 - Background-removal library licence (@imgly) — check before step 3; swap if it doesn't fit.
 - Resend: danisbuilding.cc is already verified (GatherIQ sends from it). Set RESEND_API_KEY on the compa Worker.
 - Aviso de privacidad text (ES + EN) before launch.
