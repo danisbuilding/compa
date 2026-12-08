@@ -30,9 +30,9 @@ function drawFrame(ctx) {
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, W, H);
   const g = ctx.createLinearGradient(0, MAT, 0, H - MAT);
-  g.addColorStop(0, '#F3F4F5');
-  g.addColorStop(0.72, '#ECEEF0');
-  g.addColorStop(1, '#E2E5E8');
+  g.addColorStop(0, '#F5F3EF');
+  g.addColorStop(0.72, '#EFEBE5');
+  g.addColorStop(1, '#E6E1D9');
   ctx.fillStyle = g;
   ctx.fillRect(MAT, MAT, W - MAT * 2, H - MAT * 2);
 }
