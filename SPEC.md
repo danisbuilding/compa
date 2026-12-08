@@ -22,7 +22,7 @@ Compa is a bilingual (English/Spanish) catalog and inquiry tool for people selli
 | Seller login | Email magic link (Resend). |
 | Privacy | Aviso de privacidad linked under every form that collects contact details. |
 | Hosting | This repo → one Cloudflare Worker (static assets + API), D1, R2, Workers AI. Free tiers only. |
-| Design | Plain white background (never beige/off-white), black ink, Fraunces display + DM Sans text, minimal, tabs over menus. |
+| Design | Plain white background (never beige/off-white), Nordic + Sand palette (slate leads, sand follows; chosen Dec 8), Fraunces display + DM Sans text, minimal, tabs over menus. |
 
 ## Flows
 

@@ -38,7 +38,7 @@ function drawFrame(ctx) {
 }
 
 function hairline(ctx) {
-  ctx.strokeStyle = 'rgba(17,17,17,0.14)';
+  ctx.strokeStyle = 'rgba(180,156,118,0.8)'; // sand hairline
   ctx.lineWidth = 2;
   ctx.strokeRect(MAT - 14, MAT - 14, W - (MAT - 14) * 2, H - (MAT - 14) * 2);
 }
