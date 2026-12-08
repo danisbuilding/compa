@@ -7,7 +7,7 @@ import Login from './pages/Login.jsx';
 import SellerApp from './pages/seller/SellerApp.jsx';
 import Sale from './pages/Sale.jsx';
 import Request from './pages/Request.jsx';
-import Privacy from './pages/Privacy.jsx';
+import Privacy, { Terms } from './pages/Privacy.jsx';
 import './styles.css';
 
 function App() {
@@ -18,6 +18,7 @@ function App() {
   if ((m = path.match(/^\/s\/([a-z0-9-]+)\/?$/))) return <Sale slug={m[1]} />;
   if ((m = path.match(/^\/r\/([A-Za-z0-9_-]+)\/?$/))) return <Request token={m[1]} />;
   if (path === '/privacidad' || path === '/privacy') return <Privacy />;
+  if (path === '/terminos' || path === '/terms') return <Terms />;
   return <Home />;
 }
 

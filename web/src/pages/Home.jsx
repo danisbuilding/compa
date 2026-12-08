@@ -121,9 +121,14 @@ export function Footer() {
   const { t } = useI18n();
   return (
     <footer className="foot">
-      <span>{t('footer.made')}</span>
-      <Link to="/privacidad">{t('footer.privacy')}</Link>
-      <a href="https://github.com/danisbuilding/compa" target="_blank" rel="noreferrer">{t('footer.source')}</a>
+      <nav className="foot-links">
+        <Link to="/privacidad">{t('footer.privacy')}</Link>
+        <span aria-hidden="true">·</span>
+        <Link to="/terminos">{t('footer.terms')}</Link>
+        <span aria-hidden="true">·</span>
+        <a href="mailto:support@dib.works">{t('footer.contact')}</a>
+      </nav>
+      <p>{t('footer.made', { year: new Date().getFullYear() })}</p>
     </footer>
   );
 }

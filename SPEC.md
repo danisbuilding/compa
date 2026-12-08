@@ -24,7 +24,7 @@ Compa is a bilingual (English/Spanish) catalog and inquiry tool for people selli
 | Hosting | This repo → one Cloudflare Worker (static assets + API), D1, R2, Workers AI. Free tiers only. |
 | Design | Plain white background (never beige/off-white), Sand palette (chosen Dec 8), Fraunces display + DM Sans text, minimal, tabs over menus. |
 | Currency | Prices are stored and paid in MXN. Buyers browse in their own currency by country (Cloudflare `cf.country` → `/api/money`): USD, CAD, MXN, GBP, EUR (eurozone), AUD, BRL; anything else USD. Daily rates from Frankfurter, cached in D1 `fx`. Totals in the interest flow and everything on the request page stay in MXN (with ≈ local beside totals); Venmo/Zelle keep their USD amount. `?cur=XXX` previews a currency. |
-| Brand | Compa is a DIB Works product (DIB Works is part of LVT8 Technical LLC). Never credit "Dan is building" in the product. No city-specific references in copy. |
+| Brand | Compa is a DIB Works product (DIB Works is part of LVT8 Technical LLC). Never credit "Dan is building" in the product. No city-specific references in copy. Footer follows Bringest: Privacy · Terms · Contact (support@dib.works), then "Compa is a DIB Works product, operated by LVT8 Technical LLC. © year". Terms at /terminos (/terms), modeled on Bringest's. |
 | Homepage | Option A (Dec 8): full-screen rotating interior photos (6 s crossfade, no captions), "Sell beautifully." / "Vende bonito.", "One link for everything you’re selling.", button "Create your catalog", "See an example" opens the example sale (/s/demo, static data in src/demo.js, nothing stored or sent) in a window over the page; a row of framed example pieces opens it at that piece. Photos from Unsplash. |
 
 ## Flows
@@ -85,6 +85,6 @@ See `migrations/0001_init.sql` (already applied to the remote D1 `compa`).
 
 ## Open items
 
-- Background removal uses @imgly/background-removal (AGPL-3.0). Compa's source is public on GitHub, linked from every page footer, which meets the AGPL's source-offer requirement; swap the library if the repo ever goes private.
+- Background removal uses @imgly/background-removal (AGPL-3.0). Compa's source is public on GitHub and named on the Terms page (/terminos, "Our property and open source"), which is the AGPL source offer; swap the library if the repo ever goes private.
 - Resend: danisbuilding.cc is already verified (GatherIQ sends from it). Set RESEND_API_KEY on the compa Worker.
 - Aviso de privacidad text (ES + EN) before launch.
