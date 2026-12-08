@@ -25,7 +25,7 @@ Compa is a bilingual (English/Spanish) catalog and inquiry tool for people selli
 | Design | Plain white background (never beige/off-white), Sand palette (chosen Dec 8), Fraunces display + DM Sans text, minimal, tabs over menus. |
 | Currency | Prices are stored and paid in MXN. Buyers browse in their own currency by country (Cloudflare `cf.country` → `/api/money`): USD, CAD, MXN, GBP, EUR (eurozone), AUD, BRL; anything else USD. Daily rates from Frankfurter, cached in D1 `fx`. Totals in the interest flow and everything on the request page stay in MXN (with ≈ local beside totals); Venmo/Zelle keep their USD amount. `?cur=XXX` previews a currency. |
 | Brand | Compa is a DIB Works product (DIB Works is part of LVT8 Technical LLC). Never credit "Dan is building" in the product. No city-specific references in copy. |
-| Homepage | Option A (Dec 8): full-screen rotating interior photos (6 s crossfade, captions Arts district / Downtown / Old town / Financial district), "Sell beautifully." / "Vende bonito.", "One link for everything you’re selling.", button "Create your catalog", a row of framed example pieces "From a sale downtown". Photos from Unsplash. |
+| Homepage | Option A (Dec 8): full-screen rotating interior photos (6 s crossfade, no captions), "Sell beautifully." / "Vende bonito.", "One link for everything you’re selling.", button "Create your catalog", "See an example" opens the example sale (/s/demo, static data in src/demo.js, nothing stored or sent) in a window over the page; a row of framed example pieces opens it at that piece. Photos from Unsplash. |
 
 ## Flows
 

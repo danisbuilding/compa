@@ -110,6 +110,7 @@ export function sellerRoutes(app) {
     if ('slug' in b) {
       slug = slugify(b.slug);
       if (slug.length < 3) return err(c, 'invalid_slug');
+      if (['demo', 'admin', 'api', 'seller'].includes(slug)) return err(c, 'slug_taken');
       const taken = await c.env.DB.prepare('SELECT id FROM sales WHERE slug = ? AND id != ?').bind(slug, sale.id).first();
       if (taken) return err(c, 'slug_taken');
     }

@@ -57,7 +57,7 @@ export async function api(path, { method = 'GET', body, raw, headers } = {}) {
 
 // ---- Format
 export const mxn = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
-export const usd = (n) => 'US$' + (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
+export const usd = (n) => '$' + (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' USD';
 export function dateLabel(d, lang, opts = { weekday: 'short', day: 'numeric', month: 'short' }) {
   if (!d) return '';
   return new Intl.DateTimeFormat(lang === 'es' ? 'es-MX' : 'en-US', { ...opts, timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));

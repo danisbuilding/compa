@@ -4,6 +4,7 @@ import { Hono } from 'hono';
 import { authRoutes } from './auth.js';
 import { sellerRoutes } from './seller.js';
 import { publicRoutes, salePreview } from './public.js';
+import { demoRoutes } from './demo.js';
 import { fmtMXN } from './util.js';
 
 const app = new Hono();
@@ -31,6 +32,7 @@ app.get('/api/health', async (c) => {
 
 authRoutes(app);
 sellerRoutes(app);
+demoRoutes(app); // before publicRoutes so /api/s/demo and /api/r/demo match first
 publicRoutes(app);
 
 app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));

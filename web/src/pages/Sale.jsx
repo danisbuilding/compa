@@ -40,6 +40,13 @@ export default function Sale({ slug }) {
   useEffect(() => {
     api(`/api/s/${slug}`).then(setD).catch((e) => setError(e.code));
   }, [slug]);
+  // ?item=<id> opens the story on that piece (used by the homepage's example window).
+  useEffect(() => {
+    if (!d) return;
+    const want = new URLSearchParams(location.search).get('item');
+    const i = want ? stories.findIndex((x) => x.id === want) : -1;
+    if (i > 0) setIdx(i);
+  }, [d]);
   useDefaultLang(d?.sale.default_lang);
 
   const stories = useMemo(() => (d ? d.items.filter((i) => i.status !== 'sold') : []), [d]);
@@ -80,6 +87,7 @@ export default function Sale({ slug }) {
   return (
     <main className="sale">
       {d.preview && <p className="preview-bar">{t('sale.preview')}</p>}
+      {d.demo && <p className="preview-bar demo">{t('sale.demo')}</p>}
       <div ref={topRef} />
       {item ? (
         <section className="story" aria-label={t('sale.stories')}>
@@ -271,7 +279,7 @@ function InterestFlow({ d, slug, listed, sl, onClose }) {
       <div className="flow">
         <span className="done-mark"><Icon name="check" size={22} stroke={2.2} /></span>
         <h2 className="h1">{t('flow.doneTitle', { name: d.seller.name || '' })}</h2>
-        <p className="muted">{t('flow.doneBody')}</p>
+        <p className="muted">{done.demo ? t('flow.demoDone') : t('flow.doneBody')}</p>
         {done.contactLink && (
           <a className="btn wide" href={done.contactLink} target="_blank" rel="noreferrer">
             <Icon name={done.channel === 'email' ? 'mail' : 'chat'} size={18} />

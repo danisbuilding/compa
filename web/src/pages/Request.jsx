@@ -61,6 +61,7 @@ export default function Request({ token }) {
 
   return (
     <main className="narrow request">
+      {d.demo && <p className="preview-bar demo">{t('sale.demo')}</p>}
       <header className="bar">
         <span className="wordmark">Compa</span>
         <LangSwitch />
