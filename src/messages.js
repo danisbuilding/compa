@@ -1,0 +1,78 @@
+// Messages the server writes (WhatsApp/email text, notification emails), in both languages.
+import { fmtMXN } from './util.js';
+
+const PART_LABEL = {
+  en: { morning: 'morning (9–12)', afternoon: 'afternoon (12–6)', evening: 'evening (6–9)' },
+  es: { morning: 'en la mañana (9–12)', afternoon: 'en la tarde (12–6)', evening: 'en la noche (6–9)' },
+};
+
+export const METHOD_LABEL = {
+  en: { card: 'card', spei: 'SPEI transfer', debit_card: 'transfer to debit card', cash: 'cash', venmo: 'Venmo', zelle: 'Zelle', paypal: 'PayPal', wise: 'Wise' },
+  es: { card: 'tarjeta', spei: 'transferencia SPEI', debit_card: 'transferencia a tarjeta de débito', cash: 'efectivo', venmo: 'Venmo', zelle: 'Zelle', paypal: 'PayPal', wise: 'Wise' },
+};
+
+function dateLabel(date, lang) {
+  if (!date) return '';
+  const d = new Date(date + 'T12:00:00Z');
+  return new Intl.DateTimeFormat(lang === 'es' ? 'es-MX' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(d);
+}
+
+// Buyer → seller, opened in WhatsApp or email after the buyer saves their request.
+export function buyerMessage({ lang, buyerName, sellerName, items, fulfilment, slotDate, slotPart, otherTime, address, method, requestUrl }) {
+  const es = lang === 'es';
+  const list = items.map((i) => `— ${es ? i.title_es || i.title_en : i.title_en || i.title_es} · ${fmtMXN(i.price_mxn)}`).join('\n');
+  const hi = es ? `Hola ${sellerName || ''}, soy ${buyerName}.` : `Hi ${sellerName || ''}, it’s ${buyerName}.`;
+  const want = es ? 'Me interesan estas piezas de tu venta:' : 'I’m interested in these pieces from your sale:';
+  let how;
+  if (fulfilment === 'delivery') {
+    const where = [address?.street, address?.colonia, address?.cp].filter(Boolean).join(', ');
+    how = es ? `Me gustaría envío a ${where}.` : `I’d like delivery to ${where}.`;
+  } else if (slotDate) {
+    how = es
+      ? `¿Puedo pasar por ellas el ${dateLabel(slotDate, 'es')} ${PART_LABEL.es[slotPart] || ''}?`
+      : `Could I pick them up on ${dateLabel(slotDate, 'en')}, ${PART_LABEL.en[slotPart] || ''}?`;
+  } else {
+    how = es ? `Para recoger, propongo: ${otherTime}.` : `For pickup, I suggest: ${otherTime}.`;
+  }
+  const pay = method ? (es ? `Prefiero pagar con ${METHOD_LABEL.es[method]}.` : `I’d prefer to pay by ${METHOD_LABEL.en[method]}.`) : '';
+  const link = es ? `Mi pedido: ${requestUrl}` : `My request: ${requestUrl}`;
+  return [hi, want, list, how, pay, link].filter(Boolean).join('\n');
+}
+
+// Seller → buyer, sent when the seller releases payment details.
+export function releaseMessage({ lang, buyerName, sellerName, requestUrl }) {
+  return lang === 'es'
+    ? `Hola ${buyerName}, soy ${sellerName}. ¡Gracias por tu interés! Aquí están los datos para pagar y los detalles de tu pedido: ${requestUrl}`
+    : `Hi ${buyerName}, it’s ${sellerName}. Thanks for your interest! Here’s how to pay and the details of your request: ${requestUrl}`;
+}
+
+export function loginEmail({ lang, link }) {
+  const es = lang === 'es';
+  const subject = es ? 'Tu enlace para entrar a Compa' : 'Your Compa sign-in link';
+  const text = es
+    ? `Entra a Compa con este enlace (vale 30 minutos):\n\n${link}\n\nSi no lo pediste, ignora este correo.`
+    : `Sign in to Compa with this link (valid for 30 minutes):\n\n${link}\n\nIf you didn’t ask for it, ignore this email.`;
+  const html = `<div style="font-family:Helvetica,Arial,sans-serif;font-size:15px;color:#111;line-height:1.5">
+<p style="font-family:Georgia,serif;font-style:italic;font-size:24px;margin:0 0 16px">Compa</p>
+<p>${es ? 'Entra a Compa con este botón. El enlace vale 30 minutos.' : 'Sign in to Compa with this button. The link is valid for 30 minutes.'}</p>
+<p><a href="${link}" style="display:inline-block;background:#111;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none">${es ? 'Entrar' : 'Sign in'}</a></p>
+<p style="color:#6b6b6b;font-size:13px">${es ? 'Si no lo pediste, ignora este correo.' : 'If you didn’t ask for it, ignore this email.'}</p></div>`;
+  return { subject, text, html };
+}
+
+export function newInquiryEmail({ lang, buyerName, items, panelUrl }) {
+  const es = lang === 'es';
+  const names = items.map((i) => (es ? i.title_es || i.title_en : i.title_en || i.title_es)).join(', ');
+  return {
+    subject: es ? `${buyerName} quiere: ${names}` : `${buyerName} is interested in ${names}`,
+    text: (es ? `Nuevo interesado en tu venta de Compa.\n\n` : `New request on your Compa sale.\n\n`) + `${panelUrl}`,
+  };
+}
+
+export function paidReportEmail({ lang, buyerName, panelUrl }) {
+  const es = lang === 'es';
+  return {
+    subject: es ? `${buyerName} dice que ya pagó` : `${buyerName} says they’ve paid`,
+    text: (es ? 'Revisa tu cuenta y márcalo como pagado:\n\n' : 'Check your account and mark it paid:\n\n') + panelUrl,
+  };
+}

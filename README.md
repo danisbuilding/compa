@@ -26,3 +26,11 @@ New migration: add `migrations/000N_name.sql`, then `npm run db:remote`.
 | `ASSETS` | `dist/` from Vite |
 
 Secrets (`npx wrangler secret put NAME`): `RESEND_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SESSION_SECRET`.
+
+## Copy
+
+All interface text lives in `scripts/locales.py` (English + Spanish side by side). Run `python3 scripts/locales.py` to regenerate `web/src/locales/en.json` and `es.json`.
+
+## Local dev without Cloudflare credentials
+
+Workers AI needs a remote session, so for offline work copy `wrangler.jsonc` to `wrangler.local.jsonc` without the `ai` and `routes` blocks, put `DEV_SHOW_LINKS=true` and `APP_URL=http://localhost:8787` in `.dev.vars`, and run `npx wrangler dev -c wrangler.local.jsonc`. Sign-in links then show on screen instead of being emailed, and translation falls back to the original text.

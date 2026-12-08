@@ -1,32 +1,27 @@
 import { createRoot } from 'react-dom/client';
-import { useLang } from './i18n.js';
+import { LangProvider } from './i18n.jsx';
+import { useLocation } from './lib.jsx';
+import Home from './pages/Home.jsx';
+import Login from './pages/Login.jsx';
+import SellerApp from './pages/seller/SellerApp.jsx';
+import Sale from './pages/Sale.jsx';
+import Request from './pages/Request.jsx';
+import Privacy from './pages/Privacy.jsx';
 import './styles.css';
 
-function LangSwitch({ lang, setLang, t }) {
-  return (
-    <div className="lang" role="group" aria-label="Language / Idioma">
-      <button aria-pressed={lang === 'en'} onClick={() => setLang('en')}>{t('lang_en')}</button>
-      <button aria-pressed={lang === 'es'} onClick={() => setLang('es')}>{t('lang_es')}</button>
-    </div>
-  );
+function App() {
+  const { path } = useLocation();
+  let m;
+  if (path === '/seller/login') return <Login />;
+  if (path.startsWith('/seller')) return <SellerApp path={path} />;
+  if ((m = path.match(/^\/s\/([a-z0-9-]+)\/?$/))) return <Sale slug={m[1]} />;
+  if ((m = path.match(/^\/r\/([A-Za-z0-9_-]+)\/?$/))) return <Request token={m[1]} />;
+  if (path === '/privacidad' || path === '/privacy') return <Privacy />;
+  return <Home />;
 }
 
-function Home() {
-  const { lang, setLang, t } = useLang('es');
-  return (
-    <main className="home">
-      <header>
-        <span className="wordmark">Compa</span>
-        <LangSwitch lang={lang} setLang={setLang} t={t} />
-      </header>
-      <section>
-        <p className="eyebrow">{t('soon')}</p>
-        <h1>{t('tagline')}</h1>
-        <p className="body">{t('body')}</p>
-      </section>
-      <footer>{t('footer')}</footer>
-    </main>
-  );
-}
-
-createRoot(document.getElementById('root')).render(<Home />);
+createRoot(document.getElementById('root')).render(
+  <LangProvider>
+    <App />
+  </LangProvider>
+);

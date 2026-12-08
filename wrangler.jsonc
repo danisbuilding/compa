@@ -15,7 +15,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/p/*", "/s/*"]
   },
 
   "d1_databases": [
@@ -41,8 +41,7 @@
   }
 
   // Secrets (npx wrangler secret put NAME):
-  //   RESEND_API_KEY          sign-in emails
-  //   STRIPE_SECRET_KEY       Compa's Stripe Connect platform key
-  //   STRIPE_WEBHOOK_SECRET   Checkout completion webhook
-  //   SESSION_SECRET          signs seller session cookies
+  //   RESEND_API_KEY                 sign-in + notification emails
+  //   STRIPE_CONNECT_SECRET_KEY      Stripe Connect key (same as Vivibra)
+  //   STRIPE_CONNECT_WEBHOOK_SECRET  Connect webhook for checkout.session.completed
 }

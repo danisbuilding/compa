@@ -73,15 +73,15 @@ See `migrations/0001_init.sql` (already applied to the remote D1 `compa`).
 ## Build order
 
 1. [x] Repo, Worker, D1 (`compa`), R2 (`compa-photos`), deploy, compa.danisbuilding.cc with a bilingual placeholder
-2. [ ] Seller sign-in (email link) and settings, EN/ES throughout
-3. [ ] Pieces: add/edit, photos, background removal, frame, auto-Spanish; list with status
-4. [ ] Buyer sale page (Historia B), item stories, shortlist, link previews
-5. [ ] Availability; interest flow; inquiries; buyer panel; request page
-6. [ ] Payments: manual methods + release; Stripe Connect onboarding, Checkout, webhook
-7. [ ] Aviso de privacidad, Turnstile on the inquiry form, bilingual QA on a phone
+2. [x] Seller sign-in (email link) and settings, EN/ES throughout
+3. [x] Pieces: add/edit, photos, background removal, frame, auto-Spanish; list with status
+4. [x] Buyer sale page (Historia B), item stories, shortlist, link previews
+5. [x] Availability; interest flow; inquiries; buyer panel; request page
+6. [x] Payments: manual methods + release; Stripe Connect onboarding, Checkout, webhook (code done; live once the Stripe secrets are set)
+7. [ ] Aviso de privacidad (done, /privacidad), honeypot + rate limit on the inquiry form (done; Turnstile later), bilingual QA on a phone
 
 ## Open items
 
-- Background-removal library licence (@imgly) — check before step 3; swap if it doesn't fit.
+- Background removal uses @imgly/background-removal (AGPL-3.0). Compa's source is public on GitHub, linked from every page footer, which meets the AGPL's source-offer requirement; swap the library if the repo ever goes private.
 - Resend: danisbuilding.cc is already verified (GatherIQ sends from it). Set RESEND_API_KEY on the compa Worker.
 - Aviso de privacidad text (ES + EN) before launch.

@@ -1,10 +1,13 @@
-// Compa Worker: API under /api/*, everything else is the Vite-built app in ./dist.
-// Build order and rules live in SPEC.md.
+// Compa Worker: API under /api/*, photos under /p/*, link previews for /s/*;
+// everything else is the Vite-built app in ./dist. Build order and rules live in SPEC.md.
 import { Hono } from 'hono';
+import { authRoutes } from './auth.js';
+import { sellerRoutes } from './seller.js';
+import { publicRoutes, salePreview } from './public.js';
+import { fmtMXN } from './util.js';
 
 const app = new Hono();
 
-// Health check: confirms the Worker, D1 and R2 bindings are wired.
 app.get('/api/health', async (c) => {
   const checks = { worker: true, db: false, photos: false };
   try {
@@ -20,15 +23,75 @@ app.get('/api/health', async (c) => {
   } catch (e) {
     checks.photosError = String(e?.message || e);
   }
+  checks.email = !!c.env.RESEND_API_KEY;
+  checks.stripe = !!c.env.STRIPE_CONNECT_SECRET_KEY;
+  checks.stripeWebhook = !!c.env.STRIPE_CONNECT_WEBHOOK_SECRET;
   return c.json({ ok: checks.db && checks.photos, ...checks });
 });
 
+authRoutes(app);
+sellerRoutes(app);
+publicRoutes(app);
+
 app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
+app.onError((e, c) => {
+  console.error('api error', c.req.path, e?.stack || e);
+  return c.json({ error: 'server_error' }, 500);
+});
+
+async function servePhoto(env, key) {
+  const obj = await env.PHOTOS.get(key);
+  if (!obj) return new Response('Not found', { status: 404 });
+  const headers = new Headers();
+  obj.writeHttpMetadata(headers);
+  headers.set('etag', obj.httpEtag);
+  headers.set('cache-control', 'public, max-age=31536000, immutable');
+  return new Response(obj.body, { headers });
+}
+
+const esc = (s) => String(s || '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+
+// Sale pages get Open Graph tags so WhatsApp shows a photo, title and price range.
+async function serveSale(request, env, slug) {
+  const url = new URL(request.url);
+  const page = await env.ASSETS.fetch(new Request(new URL('/', url), request));
+  let data = null;
+  try {
+    data = await salePreview(env, slug);
+  } catch (e) {
+    console.error('og error', e);
+  }
+  if (!data) return page;
+  const lang = data.sale.default_lang;
+  const title = (lang === 'es' ? data.sale.title_es : data.sale.title_en) || 'Compa';
+  const prices = data.items.map((i) => i.price_mxn);
+  const lo = Math.min(...prices), hi = Math.max(...prices);
+  const range = prices.length ? (lo === hi ? `${fmtMXN(lo)} MXN` : `${fmtMXN(lo)}–${fmtMXN(hi)} MXN`) : '';
+  const n = data.items.length;
+  const count = lang === 'es' ? `${n} ${n === 1 ? 'pieza' : 'piezas'}` : `${n} ${n === 1 ? 'piece' : 'pieces'}`;
+  const desc = [count, range, data.seller.name].filter(Boolean).join(' · ');
+  const photo = data.items.find((i) => i.photos.length)?.photos[0]?.url;
+  const tags = [
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:description" content="${esc(desc)}">`,
+    `<meta property="og:url" content="${esc(url.origin + url.pathname)}">`,
+    photo ? `<meta property="og:image" content="${esc(url.origin + photo)}">` : '',
+    `<meta name="twitter:card" content="summary_large_image">`,
+  ].join('');
+  return new HTMLRewriter()
+    .on('title', { element: (el) => el.setInnerContent(`${title} · Compa`) })
+    .on('head', { element: (el) => el.append(tags, { html: true }) })
+    .transform(page);
+}
 
 export default {
   fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/')) return app.fetch(request, env, ctx);
+    if (url.pathname.startsWith('/p/')) return servePhoto(env, decodeURIComponent(url.pathname.slice(3)));
+    const sale = url.pathname.match(/^\/s\/([a-z0-9-]+)\/?$/);
+    if (sale && request.method === 'GET') return serveSale(request, env, sale[1]);
     return env.ASSETS.fetch(request);
   },
 };

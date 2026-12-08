@@ -10,7 +10,8 @@
     "db:remote": "wrangler d1 migrations apply compa --remote"
   },
   "dependencies": {
-    "hono": "^5.0.0",
+    "@imgly/background-removal": "^1.7.0",
+    "hono": "^4.13.24",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -1,0 +1,197 @@
+import { useEffect, useState } from 'react';
+import { useI18n } from '../../i18n.jsx';
+import { api, errorText, Field, Icon, navigate, phoneLabel, Segmented, Toast, Toggle, useLocation, useToast } from '../../lib.jsx';
+import { useSeller } from './SellerApp.jsx';
+
+const METHODS = ['card', 'spei', 'debit_card', 'cash', 'venmo', 'zelle', 'paypal', 'wise'];
+const FIELDS = {
+  spei: [['clabe', 'numeric'], ['holder'], ['bank']],
+  debit_card: [['number', 'numeric'], ['holder'], ['bank']],
+  cash: [['note']],
+  venmo: [['handle']],
+  zelle: [['contact'], ['holder']],
+  paypal: [['link']],
+  wise: [['contact'], ['holder']],
+};
+
+export default function Settings() {
+  const { t, lang } = useI18n();
+  const { me, reload } = useSeller();
+  const { query } = useLocation();
+  const [toast, setToast] = useToast();
+  const s = me.seller;
+  const [info, setInfo] = useState({ name: s.name, phone: s.phone ? phoneLabel(s.phone) : '', contact_email: s.contact_email || '', primary_channel: s.primary_channel, notify_email: s.notify_email });
+  const [sale, setSale] = useState({
+    title: lang === 'es' ? me.sale.title_es : me.sale.title_en,
+    slug: me.sale.slug,
+    default_lang: me.sale.default_lang,
+    pickup_area: me.sale.pickup_area,
+    delivery_enabled: !!me.sale.delivery_enabled,
+    delivery_fee_mxn: me.sale.delivery_fee_mxn || '',
+  });
+  const [pay, setPay] = useState(me.payments);
+  const [stripe, setStripe] = useState({ connected: s.stripe_connected, ready: s.stripe_ready });
+  const [country, setCountry] = useState('MX');
+  const [busy, setBusy] = useState('');
+
+  useEffect(() => {
+    if (query.get('stripe') || s.stripe_connected) {
+      api('/api/stripe/status').then((r) => {
+        setStripe(r);
+        if (r.ready !== s.stripe_ready) reload();
+      }).catch(() => {});
+    }
+  }, []);
+
+  async function run(key, fn, ok = t('saved')) {
+    setBusy(key);
+    try {
+      await fn();
+      await reload();
+      setToast(ok);
+    } catch (e) {
+      setToast(errorText(t, e));
+    }
+    setBusy('');
+  }
+
+  const saveInfo = (e) => {
+    e.preventDefault();
+    run('info', () => api('/api/me', { method: 'PUT', body: info }));
+  };
+  const saveSale = (e) => {
+    e.preventDefault();
+    run('sale', () => api('/api/sale', { method: 'PUT', body: { ...sale, title_lang: lang, delivery_fee_mxn: Number(sale.delivery_fee_mxn) || 0 } }));
+  };
+  const savePay = () => run('pay', async () => {
+    const r = await api('/api/me/payments', { method: 'PUT', body: pay });
+    setPay(r.payments);
+  });
+  const connect = () =>
+    run('stripe', async () => {
+      const r = await api('/api/stripe/onboard', { method: 'POST', body: { country } });
+      location.href = r.url;
+    }, t('settings.stripeOpening'));
+  const logout = async () => {
+    await api('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    navigate('/');
+  };
+
+  const setM = (m, patch) => setPay((p) => ({ ...p, [m]: { ...p[m], ...patch } }));
+  const setD = (m, f, v) => setPay((p) => ({ ...p, [m]: { ...p[m], details: { ...p[m].details, [f]: v } } }));
+
+  return (
+    <section className="page settings">
+      {!s.name && <p className="note">{t('settings.welcome')}</p>}
+
+      <form className="block" onSubmit={saveInfo}>
+        <h2 className="eyebrow">{t('settings.you')}</h2>
+        <Field label={t('settings.name')}><input value={info.name} onChange={(e) => setInfo({ ...info, name: e.target.value })} required maxLength={80} /></Field>
+        <Field label={t('settings.phone')} hint={t('settings.phoneHint')}>
+          <input inputMode="tel" autoComplete="tel" value={info.phone} onChange={(e) => setInfo({ ...info, phone: e.target.value })} placeholder="+52 55 1234 5678" />
+        </Field>
+        <Field label={t('settings.email')}>
+          <input type="email" inputMode="email" value={info.contact_email} onChange={(e) => setInfo({ ...info, contact_email: e.target.value })} placeholder="you@example.com" />
+        </Field>
+        <p className="muted small">{t('settings.oneRequired')}</p>
+        <div className="field">
+          <span className="field-label">{t('settings.channel')}</span>
+          <Segmented
+            label={t('settings.channel')}
+            value={info.primary_channel}
+            onChange={(v) => setInfo({ ...info, primary_channel: v })}
+            options={[{ value: 'whatsapp', label: 'WhatsApp' }, { value: 'email', label: t('settings.emailOpt') }]}
+          />
+        </div>
+        <div className="row between line">
+          <span>{t('settings.notify')}</span>
+          <Toggle checked={info.notify_email} onChange={(v) => setInfo({ ...info, notify_email: v })} label={t('settings.notify')} />
+        </div>
+        <button className="btn" disabled={busy === 'info'}>{t('save')}</button>
+      </form>
+
+      <form className="block" onSubmit={saveSale}>
+        <h2 className="eyebrow">{t('settings.sale')}</h2>
+        <Field label={t('settings.saleTitle')} hint={t('settings.saleTitleHint')}><input value={sale.title} onChange={(e) => setSale({ ...sale, title: e.target.value })} maxLength={80} /></Field>
+        <Field label={t('settings.link')} hint={`compa.danisbuilding.cc/s/${sale.slug}`}>
+          <input value={sale.slug} onChange={(e) => setSale({ ...sale, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} maxLength={40} />
+        </Field>
+        <div className="field">
+          <span className="field-label">{t('settings.startLang')}</span>
+          <Segmented label={t('settings.startLang')} value={sale.default_lang} onChange={(v) => setSale({ ...sale, default_lang: v })} options={[{ value: 'es', label: 'Español' }, { value: 'en', label: 'English' }]} />
+          <span className="field-hint">{t('settings.startLangHint')}</span>
+        </div>
+        <Field label={t('settings.pickupArea')}><input value={sale.pickup_area} onChange={(e) => setSale({ ...sale, pickup_area: e.target.value })} placeholder="Roma Norte" maxLength={80} /></Field>
+        <div className="row between line">
+          <span>{t('settings.delivery')}</span>
+          <Toggle checked={sale.delivery_enabled} onChange={(v) => setSale({ ...sale, delivery_enabled: v })} label={t('settings.delivery')} />
+        </div>
+        {sale.delivery_enabled && (
+          <Field label={t('settings.fee')}><input inputMode="numeric" value={sale.delivery_fee_mxn} onChange={(e) => setSale({ ...sale, delivery_fee_mxn: e.target.value.replace(/\D/g, '') })} placeholder="250" /></Field>
+        )}
+        <button className="btn" disabled={busy === 'sale'}>{t('save')}</button>
+      </form>
+
+      <div className="block">
+        <h2 className="eyebrow">{t('settings.payments')}</h2>
+        <p className="muted small">{t('settings.paymentsHint')}</p>
+        {METHODS.map((m) => (
+          <div key={m} className="method">
+            <div className="row between">
+              <span className={pay[m].enabled ? 'strong' : 'muted'}>{t(`method.${m}`)}</span>
+              <Toggle
+                checked={pay[m].enabled}
+                onChange={(v) => (m === 'card' && !stripe.ready ? setToast(t('settings.connectFirst')) : setM(m, { enabled: v }))}
+                label={t(`method.${m}`)}
+              />
+            </div>
+            {m === 'card' && (
+              <div className="stripe">
+                {stripe.ready ? (
+                  <p className="small">{t('settings.stripeReady')}</p>
+                ) : (
+                  <>
+                    <p className="muted small">{stripe.connected ? t('settings.stripeUnfinished') : t('settings.stripeIntro')}</p>
+                    <div className="row gap-s wrap">
+                      {!stripe.connected && (
+                        <select value={country} onChange={(e) => setCountry(e.target.value)} aria-label={t('settings.bankCountry')}>
+                          <option value="MX">{t('settings.countryMX')}</option>
+                          <option value="US">{t('settings.countryUS')}</option>
+                        </select>
+                      )}
+                      <button className="btn small" type="button" onClick={connect} disabled={busy === 'stripe'}>
+                        <Icon name="external" size={15} />
+                        {stripe.connected ? t('settings.stripeContinue') : t('settings.stripeConnect')}
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+            {pay[m].enabled && FIELDS[m] && (
+              <div className="method-fields">
+                {FIELDS[m].map(([f, mode]) => (
+                  <input
+                    key={f}
+                    aria-label={t(`field.${m}.${f}`)}
+                    placeholder={t(`field.${m}.${f}`)}
+                    inputMode={mode}
+                    value={pay[m].details[f] || ''}
+                    onChange={(e) => setD(m, f, e.target.value)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+        <button className="btn" onClick={savePay} disabled={busy === 'pay'}>{t('settings.savePayments')}</button>
+      </div>
+
+      <div className="block">
+        <p className="muted small">{t('settings.signedInAs', { email: s.login_email })}</p>
+        <button className="link" onClick={logout}>{t('settings.logout')}</button>
+      </div>
+      <Toast text={toast} />
+    </section>
+  );
+}
