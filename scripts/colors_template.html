@@ -20,6 +20,7 @@ p,h1,h2,h3{margin:0}
 .crepusculo{--ink:#262A3B;--ink2:#3B3F52;--muted:#7A7D8F;--accent:#8E7FA0;--accentSoft:#EFEDF4;--surface:#F3F3F7;--line:#E2E2EB;--hair:#B7AECA;--btn:#30354B;--ok:#4F6E62;--okSoft:#E7EFEB}
 .tulum{--ink:#2F2D28;--ink2:#44413A;--muted:#7F7B71;--accent:#8C8F6E;--accentSoft:#EFF0E8;--surface:#F4F4F0;--line:#E4E3DB;--hair:#C2B9A3;--btn:#5B5F4A;--ok:#5B6E55;--okSoft:#E9EFE6}
 .nordico{--ink:#2A2E32;--ink2:#40464B;--muted:#7D848A;--accent:#93A3AE;--accentSoft:#EEF2F4;--surface:#F4F5F6;--line:#E3E6E9;--hair:#C3CBD1;--btn:#3A4148;--ok:#4F6E62;--okSoft:#E7EFEB}
+.mix{--ink:#2A2E32;--ink2:#40464B;--muted:#7D848A;--accent:#B49C76;--accentSoft:#F4F0E9;--surface:#F4F5F6;--line:#E3E6E9;--hair:#CDBB98;--btn:#3A4148;--ok:#4F6E62;--okSoft:#E7EFEB}
 .base{--ink:#111;--ink2:#333;--muted:#6B6B6B;--accent:#111;--accentSoft:#F1F1F1;--surface:#F4F4F4;--line:#E4E4E4;--hair:#D6D6D6;--btn:#111;--ok:#2B6E52;--okSoft:#E6F1EB}
 .btnfill{background:var(--btn);color:#fff}
 
@@ -194,6 +195,7 @@ main{max-width:460px;margin:0 auto;padding:0 0 60px}
   <h1>Compa · color directions</h1>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-p="all" aria-selected="true">All</button>
+    <button class="tab" role="tab" data-p="mix"><i class="dot" style="background:linear-gradient(90deg,#3A4148 50%,#B49C76 50%)"></i>Nordic + Sand</button>
     <button class="tab" role="tab" data-p="arena"><i class="dot" style="background:#B49C76"></i>Sand</button>
     <button class="tab" role="tab" data-p="otono"><i class="dot" style="background:#5C3A2A"></i>Autumn</button>
     <button class="tab" role="tab" data-p="crepusculo"><i class="dot" style="background:#30354B"></i>Twilight</button>
@@ -205,9 +207,9 @@ main{max-width:460px;margin:0 auto;padding:0 0 60px}
 
 <main>
   <section class="panel" id="all">
-    <p class="intro">Five quieter directions. Same layout and fonts, white page in all. Color lives in the text, buttons and the hairline around each photo. Tap one to see every screen.</p>
+    <p class="intro">Nordic + Sand first, then the five quieter directions. Same layout and fonts, white page in all. Color lives in the text, buttons and the hairline around each photo. Tap one to see every screen.</p>
     <div class="grid" id="grid"></div>
-    <p class="pick"><b>My pick: Tulum.</b> The sage button and stone hairline feel calm and expensive without competing with the photos. Sand is the closest runner-up. Nordic is the coolest and most neutral; Twilight the most evening and moody; Autumn the warmest.</p>
+    <p class="pick"><b>Nordic + Sand</b> keeps Nordic’s clean, trustworthy slate for everything you tap and read, and uses sand only where warmth helps: photo frames, rings and selected choices.</p>
   </section>
   <section class="panel" id="detail" hidden></section>
 </main>
@@ -306,6 +308,8 @@ main{max-width:460px;margin:0 auto;padding:0 0 60px}
 
 <script>
 const P = {
+  mix:{name:'Nordic + Sand',mood:'Slate leads, sand warms. Clean, calm, a little warm.',sw:[['Slate','#3A4148'],['Ink','#2A2E32'],['Sand','#B49C76'],['Sand soft','#F4F0E9'],['Fog','#F4F5F6']],
+    where:'<b>Nordic leads:</b> slate buttons, charcoal text, cool grey surfaces. <b>Sand follows:</b> the hairline around every photo, story rings, step markers, links, and the fill on whatever you’ve selected.',img:'{{p_chair}}'},
   arena:{name:'Sand',mood:'Warm stone and dune. Soft, quiet luxury.',sw:[['Ink','#3A342D'],['Sand','#B49C76'],['Text','#4A443D'],['Surface','#F5F3EF'],['Line','#E8E3DA']],
     where:'<b>Dark sand-brown</b> for text and buttons. <b>Sand</b> on story rings and photo hairlines. Surfaces only on chips and cards; the page stays white.',img:'{{p_chair}}'},
   otono:{name:'Autumn',mood:'Chestnut and dry amber. Warm, grounded.',sw:[['Ink','#3B2A22'],['Chestnut','#5C3A2A'],['Amber','#A8743F'],['Surface','#F6F2EF'],['Line','#EADFD7']],
@@ -319,7 +323,7 @@ const P = {
   base:{name:'Today',mood:'What’s live now: black and white.',sw:[['Ink','#111111'],['Text','#333333'],['Muted','#6B6B6B'],['Surface','#F4F4F4'],['Line','#E4E4E4']],
     where:'For comparison.',img:'{{p_rug}}'}
 };
-const ORDER=['arena','otono','crepusculo','tulum','nordico'];
+const ORDER=['mix','arena','otono','crepusculo','tulum','nordico'];
 const grid=document.getElementById('grid');
 grid.innerHTML=ORDER.map(k=>{const p=P[k];return `<button class="mini ${k}" data-go="${k}">
  <div class="ph"><img src="${p.img}" alt=""><i class="ring"></i></div>
