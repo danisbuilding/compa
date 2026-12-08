@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n, useDefaultLang, pick } from '../i18n.jsx';
 import { api, dateLabel, errorText, Field, Icon, LangSwitch, Loading, mxn, Sheet, usd } from '../lib.jsx';
 import { Footer } from './Home.jsx';
+import { useMoney } from '../money.jsx';
 
 const catLabel = (t, c) => (c && t(`cat.${c}`) !== `cat.${c}` ? t(`cat.${c}`) : c);
 const roomLabel = (t, r) => (r && t(`room.${r}`) !== `room.${r}` ? t(`room.${r}`) : r);
@@ -25,6 +26,7 @@ function useShortlist(slug) {
 
 export default function Sale({ slug }) {
   const { t, lang } = useI18n();
+  const { local, mxnToo } = useMoney();
   const [d, setD] = useState(null);
   const [error, setError] = useState('');
   const [idx, setIdx] = useState(0);
@@ -110,7 +112,7 @@ export default function Sale({ slug }) {
           <div className="story-card">
             <div className="row between top">
               <h1 className="story-title">{pick(item, 'title', lang)}</h1>
-              <p className="story-price">{mxn(item.price_mxn)}</p>
+              <p className="story-price">{local(item.price_mxn)}{mxnToo(item.price_mxn) && <span className="story-mxn">{mxnToo(item.price_mxn)}</span>}</p>
             </div>
             {pick(item, 'desc', lang) && (
               <p className={`story-desc ${expanded ? 'open' : ''}`} onClick={() => setExpanded(!expanded)}>{pick(item, 'desc', lang)}</p>
@@ -156,7 +158,7 @@ export default function Sale({ slug }) {
                     {sl.ids.includes(i.id) && <span className="heart-badge"><Icon name="heart" size={14} fill="currentColor" /></span>}
                   </span>
                   <span className="rail-name">{pick(i, 'title', lang)}</span>
-                  <span className="rail-price">{i.status === 'sold' ? t('status.sold') : mxn(i.price_mxn)}</span>
+                  <span className="rail-price">{i.status === 'sold' ? t('status.sold') : local(i.price_mxn)}</span>
                 </button>
               ))}
             </div>
@@ -168,7 +170,7 @@ export default function Sale({ slug }) {
       {listed.length > 0 && !sheet && (
         <button className="pill-bar" onClick={() => setSheet(true)}>
           <span>{t('sale.shortlistN', { n: listed.length })}</span>
-          <strong>{mxn(total)}</strong>
+          <strong>{local(total)}</strong>
           <span className="row">{t('sale.review')}<Icon name="next" size={14} /></span>
         </button>
       )}
@@ -198,6 +200,7 @@ const BUYER_KEY = 'compa.buyer';
 
 function InterestFlow({ d, slug, listed, sl, onClose }) {
   const { t, lang } = useI18n();
+  const { local, approx } = useMoney();
   const saved = (() => {
     try { return JSON.parse(localStorage.getItem(BUYER_KEY)) || {}; } catch { return {}; }
   })();
@@ -306,12 +309,12 @@ function InterestFlow({ d, slug, listed, sl, onClose }) {
                   {i.photos[0] && <img src={i.photos[0].url} alt="" className="thumb" />}
                   <span className="piece-text">
                     <span className="piece-title">{pick(i, 'title', lang)}</span>
-                    <span className="muted small">{mxn(i.price_mxn)}</span>
+                    <span className="muted small">{local(i.price_mxn)}</span>
                   </span>
                   <button className="icon-btn" aria-label={t('flow.remove')} onClick={() => sl.remove(i.id)}><Icon name="close" size={16} /></button>
                 </li>
               ))}
-              <li className="row between total"><span>{t('flow.total')}</span><strong>{mxn(subtotal)} MXN</strong></li>
+              <li className="row between total"><span>{t('flow.total')}</span><span className="amount"><strong>{mxn(subtotal)} MXN</strong>{approx(subtotal) && <span className="muted small">{approx(subtotal)}</span>}</span></li>
             </ul>
           )}
           <p className="muted small">{t('flow.next')}</p>
@@ -393,7 +396,7 @@ function InterestFlow({ d, slug, listed, sl, onClose }) {
           <div className="sum">
             <div className="row between"><span>{t('flow.subtotal')}</span><span>{mxn(subtotal)}</span></div>
             <div className="row between"><span>{t('flow.deliveryFee')}</span><span>{mxn(fee)}</span></div>
-            <div className="row between strong"><span>{t('flow.total')}</span><span>{mxn(subtotal + fee)} MXN</span></div>
+            <div className="row between strong"><span>{t('flow.total')}</span><span className="amount">{mxn(subtotal + fee)} MXN{approx(subtotal + fee) && <span className="muted small">{approx(subtotal + fee)}</span>}</span></div>
           </div>
         </>
       )}

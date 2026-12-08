@@ -81,6 +81,9 @@ async function serveSale(request, env, slug) {
   ].join('');
   return new HTMLRewriter()
     .on('title', { element: (el) => el.setInnerContent(`${title} · Compa`) })
+    .on('meta[property^="og:"]', { element: (el) => el.remove() })
+    .on('meta[name="twitter:card"]', { element: (el) => el.remove() })
+    .on('meta[name="description"]', { element: (el) => el.setAttribute('content', desc) })
     .on('head', { element: (el) => el.append(tags, { html: true }) })
     .transform(page);
 }

@@ -1,8 +1,8 @@
 // Public API: a sale page's data, buyer inquiries, the buyer's request page, Stripe checkout + webhook.
-import { randomId, now, str, err, cleanEmail, normalizePhone, parseJSON, METHODS, PARTS, LANGS, USD_METHODS, waLink, mailLink, todayCDMX, addMinutes } from './util.js';
+import { randomId, now, str, err, cleanEmail, normalizePhone, parseJSON, METHODS, PARTS, LANGS, USD_METHODS, waLink, mailLink, todayCDMX, addMinutes, currencyFor } from './util.js';
 import { itemsWithPhotos, publicSeller, paymentMethods, inquiryItems, activeRelease } from './seller.js';
 import { currentSellerId } from './auth.js';
-import { mxnUsd, sendEmail } from './services.js';
+import { mxnUsd, sendEmail, fxRates, CURRENCIES } from './services.js';
 import { buyerMessage, newInquiryEmail, paidReportEmail } from './messages.js';
 import { createCheckout, expireCheckout, verifyWebhook } from './stripe.js';
 
@@ -29,6 +29,20 @@ function sellerContactLink(seller, text, lang) {
 }
 
 export function publicRoutes(app) {
+  // Which currency to show prices in, from the visitor's country. ?cur= overrides (for checking).
+  app.get('/api/money', async (c) => {
+    const country = c.req.raw.cf?.country || '';
+    const asked = String(c.req.query('cur') || '').toUpperCase();
+    let currency = CURRENCIES.includes(asked) ? asked : currencyFor(country);
+    let rate = 1;
+    if (currency !== 'MXN') {
+      rate = (await fxRates(c.env))[currency];
+      if (!rate) { currency = 'MXN'; rate = 1; }
+    }
+    c.header('Cache-Control', 'private, max-age=3600');
+    return c.json({ country, currency, rate });
+  });
+
   app.get('/api/s/:slug', async (c) => {
     const found = await saleBySlug(c.env, c.req.param('slug'));
     if (!found) return err(c, 'not_found', 404);

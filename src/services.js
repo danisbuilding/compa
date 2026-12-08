@@ -32,26 +32,36 @@ export async function translate(env, text, from, to) {
   return '';
 }
 
-// MXN → USD rate for the day, cached in D1. Returns null if unavailable.
-export async function mxnUsd(env) {
+// Display currencies. Prices are stored and paid in MXN; buyers see them in their own
+// currency (by country), converted with the day's rate.
+export const CURRENCIES = ['USD', 'CAD', 'MXN', 'GBP', 'EUR', 'AUD', 'BRL'];
+const FOREIGN = CURRENCIES.filter((c) => c !== 'MXN');
+
+// Units of each currency per 1 MXN for today, cached in D1. Falls back to the latest
+// stored rates; returns {} if none are available.
+export async function fxRates(env) {
   const date = todayCDMX();
-  const row = await env.DB.prepare('SELECT mxn_usd FROM fx_rates WHERE date = ?').bind(date).first();
-  if (row) return row.mxn_usd;
+  const rows = (await env.DB.prepare('SELECT currency, per_mxn FROM fx WHERE date = ?').bind(date).all()).results;
+  if (rows.length >= FOREIGN.length) return Object.fromEntries(rows.map((r) => [r.currency, r.per_mxn]));
   for (const url of [
-    'https://api.frankfurter.dev/v1/latest?base=MXN&symbols=USD',
-    'https://api.frankfurter.app/latest?from=MXN&to=USD',
+    `https://api.frankfurter.dev/v1/latest?base=MXN&symbols=${FOREIGN.join(',')}`,
+    `https://api.frankfurter.app/latest?from=MXN&to=${FOREIGN.join(',')}`,
   ]) {
     try {
       const res = await fetch(url, { cf: { cacheTtl: 3600 } });
       if (!res.ok) continue;
-      const data = await res.json();
-      const rate = data?.rates?.USD;
-      if (rate) {
-        await env.DB.prepare('INSERT OR REPLACE INTO fx_rates (date, mxn_usd) VALUES (?, ?)').bind(date, rate).run();
-        return rate;
-      }
+      const rates = (await res.json())?.rates;
+      if (!rates?.USD) continue;
+      const found = FOREIGN.filter((c) => rates[c]);
+      await env.DB.batch(found.map((c) => env.DB.prepare('INSERT OR REPLACE INTO fx (date, currency, per_mxn) VALUES (?, ?, ?)').bind(date, c, rates[c])));
+      return Object.fromEntries(found.map((c) => [c, rates[c]]));
     } catch {}
   }
-  const last = await env.DB.prepare('SELECT mxn_usd FROM fx_rates ORDER BY date DESC LIMIT 1').first();
-  return last?.mxn_usd ?? null;
+  const last = (await env.DB.prepare('SELECT currency, per_mxn FROM fx WHERE date = (SELECT MAX(date) FROM fx)').all()).results;
+  return Object.fromEntries(last.map((r) => [r.currency, r.per_mxn]));
+}
+
+// MXN → USD rate for the day (Venmo and Zelle amounts). Returns null if unavailable.
+export async function mxnUsd(env) {
+  return (await fxRates(env)).USD ?? null;
 }

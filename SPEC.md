@@ -10,7 +10,7 @@ Compa is a bilingual (English/Spanish) catalog and inquiry tool for people selli
 | --- | --- |
 | Sellers | Multi-seller. Each seller has their own account, sales, settings and Stripe. |
 | Browsing | Historia B: tap-through stories first (manual advance), then highlight circles and rails by room or category. |
-| Language | Every buyer and seller screen in English and Spanish, EN/ES switch on each. Seller sets a sale's starting language; a buyer's switch persists for the rest of the visit and on return. |
+| Language | Every buyer and seller screen in English and Spanish, EN/ES switch on each. Seller sets a sale's starting language; a buyer's switch persists for the rest of the visit and on return. The homepage always opens in English (unless the link has `?lang=es`); English is the fallback everywhere (DP, Dec 8: higher-end clientele is bilingual and reads English as the status language). |
 | Translation | Title and description auto-translated on save (Workers AI), editable; no review step. |
 | Seller contact | Name + phone and/or email (one required). Seller picks a primary channel; buyer messages open WhatsApp (`wa.me`) or email (`mailto:`) accordingly. |
 | Buyer contact | Name + phone and/or email (one required). |
@@ -23,6 +23,9 @@ Compa is a bilingual (English/Spanish) catalog and inquiry tool for people selli
 | Privacy | Aviso de privacidad linked under every form that collects contact details. |
 | Hosting | This repo → one Cloudflare Worker (static assets + API), D1, R2, Workers AI. Free tiers only. |
 | Design | Plain white background (never beige/off-white), Sand palette (chosen Dec 8), Fraunces display + DM Sans text, minimal, tabs over menus. |
+| Currency | Prices are stored and paid in MXN. Buyers browse in their own currency by country (Cloudflare `cf.country` → `/api/money`): USD, CAD, MXN, GBP, EUR (eurozone), AUD, BRL; anything else USD. Daily rates from Frankfurter, cached in D1 `fx`. Totals in the interest flow and everything on the request page stay in MXN (with ≈ local beside totals); Venmo/Zelle keep their USD amount. `?cur=XXX` previews a currency. |
+| Brand | Compa is a DIB Works product (DIB Works is part of LVT8 Technical LLC). Never credit "Dan is building" in the product. No city-specific references in copy. |
+| Homepage | Option A (Dec 8): full-screen rotating interior photos (6 s crossfade, captions Arts district / Downtown / Old town / Financial district), "Sell beautifully." / "Vende bonito.", "One link for everything you’re selling.", button "Create your catalog", a row of framed example pieces "From a sale downtown". Photos from Unsplash. |
 
 ## Flows
 

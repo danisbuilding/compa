@@ -77,3 +77,16 @@ export function parseJSON(s, fallback) {
 export function todayCDMX() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(new Date());
 }
+
+// Display currency for a visitor's country (Cloudflare's request.cf.country).
+const EURO = ['AT','BE','HR','CY','EE','FI','FR','DE','GR','IE','IT','LV','LT','LU','MT','NL','PT','SK','SI','ES','AD','MC','SM','VA','ME','XK'];
+export function currencyFor(country) {
+  const c = String(country || '').toUpperCase();
+  if (c === 'MX') return 'MXN';
+  if (c === 'CA') return 'CAD';
+  if (c === 'GB') return 'GBP';
+  if (c === 'AU') return 'AUD';
+  if (c === 'BR') return 'BRL';
+  if (EURO.includes(c)) return 'EUR';
+  return 'USD';
+}

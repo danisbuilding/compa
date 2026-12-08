@@ -21,7 +21,7 @@ function stored() {
 
 export function LangProvider({ children }) {
   const [chosen, setChosen] = useState(stored);
-  const [fallback, setFallback] = useState('es');
+  const [fallback, setFallback] = useState('en');
   const lang = chosen || fallback;
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -36,7 +36,9 @@ export function LangProvider({ children }) {
     if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, v);
     return s;
   };
-  return <Ctx.Provider value={{ lang, setLang, t, chosen: !!chosen, setFallback }}>{children}</Ctx.Provider>;
+  // Show a language now without saving it as the person's choice.
+  const showLang = (next) => setChosen(next);
+  return <Ctx.Provider value={{ lang, setLang, showLang, t, chosen: !!chosen, setFallback }}>{children}</Ctx.Provider>;
 }
 
 export const useI18n = () => useContext(Ctx);
@@ -51,3 +53,12 @@ export function useDefaultLang(def) {
 
 // Pick the field in the current language, falling back to the other.
 export const pick = (obj, field, lang) => (lang === 'es' ? obj[`${field}_es`] || obj[`${field}_en`] : obj[`${field}_en`] || obj[`${field}_es`]) || '';
+
+// Pages that always open in one language (the homepage opens in English), unless the
+// link itself asks for a language with ?lang=.
+export function useStartLang(start) {
+  const { showLang } = useI18n();
+  useEffect(() => {
+    if (!new URLSearchParams(location.search).get('lang')) showLang(start);
+  }, []);
+}

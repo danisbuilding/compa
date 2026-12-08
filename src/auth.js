@@ -10,7 +10,7 @@ export function authRoutes(app) {
   app.post('/api/auth/request', async (c) => {
     const body = await c.req.json().catch(() => ({}));
     const email = cleanEmail(body.email);
-    const lang = LANGS.includes(body.lang) ? body.lang : 'es';
+    const lang = LANGS.includes(body.lang) ? body.lang : 'en';
     if (!email) return err(c, 'invalid_email');
 
     const recent = await c.env.DB.prepare("SELECT count(*) AS n FROM login_tokens WHERE email = ? AND created_at > ?")
@@ -31,7 +31,7 @@ export function authRoutes(app) {
 
   app.get('/api/auth/verify', async (c) => {
     const token = c.req.query('token') || '';
-    const lang = LANGS.includes(c.req.query('lang')) ? c.req.query('lang') : 'es';
+    const lang = LANGS.includes(c.req.query('lang')) ? c.req.query('lang') : 'en';
     const hash = await sha256(token);
     const row = await c.env.DB.prepare('SELECT email, expires_at FROM login_tokens WHERE token_hash = ?').bind(hash).first();
     if (!row || row.expires_at < now()) return c.redirect('/seller/login?expired=1');

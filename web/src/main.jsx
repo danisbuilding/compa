@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { LangProvider } from './i18n.jsx';
+import { MoneyProvider } from './money.jsx';
 import { useLocation } from './lib.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
@@ -22,6 +23,8 @@ function App() {
 
 createRoot(document.getElementById('root')).render(
   <LangProvider>
-    <App />
+    <MoneyProvider>
+      <App />
+    </MoneyProvider>
   </LangProvider>
 );
