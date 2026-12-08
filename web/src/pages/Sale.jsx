@@ -87,7 +87,7 @@ export default function Sale({ slug }) {
   return (
     <main className="sale">
       {d.preview && <p className="preview-bar">{t('sale.preview')}</p>}
-      {d.demo && <p className="preview-bar demo">{t('sale.demo')}</p>}
+      {d.demo && window.self === window.top && <p className="preview-bar demo">{t('sale.demo')}</p>}
       <div ref={topRef} />
       {item ? (
         <section className="story" aria-label={t('sale.stories')}>

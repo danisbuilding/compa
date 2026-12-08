@@ -36,6 +36,8 @@ export default function Home() {
   useStartLang('en');
   const now = useRotation(HERO.length);
   const [demo, setDemo] = useState(null); // null = closed, '' = from the start, or a piece id
+  const railRef = useRef();
+  const scrollRail = (dir) => railRef.current?.scrollBy({ left: dir * railRef.current.clientWidth * 0.8, behavior: 'smooth' });
   return (
     <main className="home">
       <section className="hero">
@@ -65,7 +67,9 @@ export default function Home() {
         </div>
       </section>
       <section className="showcase">
-        <div className="show-rail">
+        <button type="button" className="rail-arrow prev" aria-label={t('sale.prev')} onClick={() => scrollRail(-1)}><Icon name="back" size={18} /></button>
+        <button type="button" className="rail-arrow next" aria-label={t('sale.next')} onClick={() => scrollRail(1)}><Icon name="next" size={18} /></button>
+        <div className="show-rail" ref={railRef}>
           {PIECES.map((p) => (
             <figure key={p.id}>
               <button type="button" onClick={() => setDemo(p.demo)}>
@@ -86,11 +90,11 @@ export default function Home() {
 // panel on wider screens. It is the real sale page (/s/demo) with example data.
 function DemoWindow({ item, onClose }) {
   const { t, lang } = useI18n();
-  const closeRef = useRef();
+  const panelRef = useRef();
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    closeRef.current?.focus();
+    panelRef.current?.focus();
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
@@ -102,10 +106,10 @@ function DemoWindow({ item, onClose }) {
   return (
     <div className="demo-wrap" role="dialog" aria-modal="true" aria-label={t('home.demoTitle')}>
       <div className="demo-scrim" onClick={onClose} />
-      <div className="demo-panel">
+      <div className="demo-panel" ref={panelRef} tabIndex={-1}>
         <div className="demo-bar">
           <span>{t('home.demoTitle')}</span>
-          <button ref={closeRef} type="button" className="icon-btn" aria-label={t('close')} onClick={onClose}><Icon name="close" /></button>
+          <button type="button" className="icon-btn" aria-label={t('close')} onClick={onClose}><Icon name="close" /></button>
         </div>
         <iframe src={`/s/demo?${q}`} title={t('home.demoTitle')} />
       </div>
