@@ -70,7 +70,10 @@ export default function Home() {
           <p>{t('home.body')}</p>
           <div className="hero-actions">
             <button type="button" className="btn light" onClick={start}>{signedIn ? t('home.open') : t('home.cta')}</button>
-            <button type="button" className="hero-link" onClick={() => setDemo('')}>{t('home.demo')}</button>
+            <div className="hero-links">
+              <button type="button" className="hero-link" onClick={() => setDemo('')}>{t('home.demo')}</button>
+              {!signedIn && <button type="button" className="hero-link" onClick={() => setSignin('signin')}>{t('home.haveOne')}</button>}
+            </div>
           </div>
         </div>
       </section>
