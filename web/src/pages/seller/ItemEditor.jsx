@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n.jsx';
 import { api, errorText, Field, Icon, Link, Loading, navigate, Toggle } from '../../lib.jsx';
 import { framePhoto } from '../../photo.js';
+import { useSeller } from './SellerApp.jsx';
 
 const ROOMS = ['living', 'dining', 'bedroom', 'kitchen', 'studio', 'bathroom', 'outdoor', 'closet', 'other'];
 const CATS = ['furniture', 'lighting', 'decor', 'ceramics', 'kitchen', 'textiles', 'art', 'electronics', 'clothing', 'plants', 'books', 'ride', 'other'];
@@ -10,7 +11,9 @@ export default function ItemEditor({ id }) {
   const { t, lang } = useI18n();
   const other = lang === 'en' ? 'es' : 'en';
   const [loaded, setLoaded] = useState(!id);
-  const [form, setForm] = useState({ title: '', desc: '', price: '', category: '', room: '', other_title: '', other_desc: '', other_auto: true });
+  const { me } = useSeller();
+  const cur = me?.priceCurrencies || { all: ['MXN'], on: ['MXN'] };
+  const [form, setForm] = useState({ title: '', desc: '', price: '', currency: 'MXN', category: '', room: '', other_title: '', other_desc: '', other_auto: true });
   const [photos, setPhotos] = useState([]); // saved: {id,url}
   const [pending, setPending] = useState([]); // {key, blob, url, width, height}
   const [clean, setClean] = useState(true);
@@ -29,6 +32,7 @@ export default function ItemEditor({ id }) {
         title: it[`title_${lang}`] || it[`title_${other}`],
         desc: it[`desc_${lang}`] || '',
         price: String(it.price_mxn),
+        currency: it.price_currency || 'MXN',
         category: it.category,
         room: it.room,
         other_title: it[`title_${other}`] || '',
@@ -71,6 +75,7 @@ export default function ItemEditor({ id }) {
         title: form.title,
         desc: form.desc,
         price_mxn: Number(String(form.price).replace(/[^\d.]/g, '')),
+        price_currency: form.currency,
         category: form.category,
         room: form.room,
         other_auto: form.other_auto,
@@ -139,11 +144,14 @@ export default function ItemEditor({ id }) {
       <Field label={t('editor.title')}>
         <input required value={form.title} onChange={set('title')} maxLength={120} />
       </Field>
-      <div className="row gap">
-        <Field label={t('editor.price')}>
-          <input required inputMode="numeric" value={form.price} onChange={set('price')} placeholder="3,200" />
-        </Field>
-      </div>
+      <Field label={t('editor.price')} hint={cur.on.length === 1 ? t('editor.currencySoon') : undefined}>
+        <div className="price-row">
+          <input required inputMode="numeric" value={form.price} onChange={set('price')} placeholder="3,200" aria-label={t('editor.price')} />
+          <select value={form.currency} onChange={set('currency')} aria-label={t('editor.currency')}>
+            {cur.all.map((c) => <option key={c} value={c} disabled={!cur.on.includes(c)}>{c}</option>)}
+          </select>
+        </div>
+      </Field>
       <fieldset className="field">
         <legend className="field-label">{t('editor.room')}</legend>
         <div className="chips">

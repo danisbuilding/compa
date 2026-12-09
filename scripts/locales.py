@@ -58,7 +58,7 @@ S = {
  "editor.cover": ["Cover", "Portada"], "editor.makeCover": ["Make cover", "Usar de portada"], "editor.notSaved": ["Not saved yet", "Sin guardar"],
  "editor.removePhoto": ["Remove photo", "Quitar foto"],
  "editor.clean": ["Clean background", "Limpiar fondo"], "editor.cleanHint": ["Best for single objects. Turn off for rugs and art.", "Ideal para objetos sueltos. Apágalo para tapetes y arte."],
- "editor.title": ["Name", "Nombre"], "editor.price": ["Price (MXN)", "Precio (MXN)"], "editor.room": ["Room", "Cuarto"],
+ "editor.title": ["Name", "Nombre"], "editor.price": ["Price", "Precio"], "editor.room": ["Room", "Cuarto"],
  "editor.category": ["Category", "Categoría"], "editor.desc": ["Description", "Descripción"],
  "editor.descPh": ["Material, size, condition, anything a buyer should know.", "Material, medidas, estado, lo que deba saber quien compra."],
  "editor.otherLang": ["In {lang}", "En {lang}"], "editor.auto": ["Translate automatically", "Traducir automático"],
@@ -288,6 +288,9 @@ S = {
  "theme.rosewood": ["Rosewood", "Palo de rosa"],
  "sale.emptyPreview": ["No pieces yet. Add your first one from Pieces.", "Aún no hay piezas. Agrega la primera desde Piezas."],
  "home.yours": ["Your catalog", "Tu catálogo"],
+ "editor.currency": ["Currency", "Moneda"],
+ "editor.currencySoon": ["Pesos for now. More currencies are coming.", "Por ahora, pesos. Pronto habrá más monedas."],
+ "err.currency_unavailable": ["That currency isn’t available yet. Use pesos for now.", "Esa moneda aún no está disponible. Por ahora usa pesos."],
 }
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, '..', 'web', 'src', 'locales')

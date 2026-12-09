@@ -98,3 +98,9 @@ export function fulfilmentOf(inq) {
 
 // Store color themes; tokens live in web/src/styles.css ([data-theme=…]).
 export const THEMES = ['sand', 'autumn', 'twilight', 'tulum', 'nordic', 'plum', 'rosewood'];
+
+// Currencies a seller can price a piece in. All are listed in the editor (MXN, USD, EUR first);
+// only those in PRICE_CURRENCIES_ON can be picked. Turning one on also needs every place that
+// adds up or charges prices (requests, Stripe Checkout, totals, PDF) to convert from it.
+export const PRICE_CURRENCIES = ['MXN', 'USD', 'EUR', 'CAD', 'GBP', 'AUD', 'BRL'];
+export const PRICE_CURRENCIES_ON = ['MXN'];

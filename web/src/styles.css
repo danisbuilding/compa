@@ -448,3 +448,8 @@ select { width: auto; }
 .theme-sw { display: flex; }
 .theme-sw i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; margin-right: -6px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06); }
 .theme-name { font-size: 14px; }
+
+/* Piece editor: price with its currency */
+.price-row { display: flex; gap: 8px; }
+.price-row input { flex: 1; min-width: 0; }
+.price-row select { width: auto; flex: 0 0 auto; padding-right: 28px; }

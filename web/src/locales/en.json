@@ -91,7 +91,7 @@
  "editor.clean": "Clean background",
  "editor.cleanHint": "Best for single objects. Turn off for rugs and art.",
  "editor.title": "Name",
- "editor.price": "Price (MXN)",
+ "editor.price": "Price",
  "editor.room": "Room",
  "editor.category": "Category",
  "editor.desc": "Description",
@@ -432,5 +432,8 @@
  "theme.plum": "Plum",
  "theme.rosewood": "Rosewood",
  "sale.emptyPreview": "No pieces yet. Add your first one from Pieces.",
- "home.yours": "Your catalog"
+ "home.yours": "Your catalog",
+ "editor.currency": "Currency",
+ "editor.currencySoon": "Pesos for now. More currencies are coming.",
+ "err.currency_unavailable": "That currency isn’t available yet. Use pesos for now."
 }

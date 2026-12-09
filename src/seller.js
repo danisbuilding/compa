@@ -1,6 +1,6 @@
 // Seller API: profile, sale settings, payment methods, pieces, photos, availability, inquiries, Stripe.
 import { requireSeller } from './auth.js';
-import { randomId, now, str, int, err, cleanEmail, normalizePhone, slugify, parseJSON, METHODS, PARTS, LANGS, waLink, mailLink, todayCDMX, fulfilmentOf, THEMES } from './util.js';
+import { randomId, now, str, int, err, cleanEmail, normalizePhone, slugify, parseJSON, METHODS, PARTS, LANGS, waLink, mailLink, todayCDMX, fulfilmentOf, THEMES, PRICE_CURRENCIES, PRICE_CURRENCIES_ON } from './util.js';
 import { translate } from './services.js';
 import { releaseMessage } from './messages.js';
 import { createAccount, onboardingLink, getAccount, STRIPE_COUNTRIES } from './stripe.js';
@@ -81,6 +81,7 @@ export function sellerRoutes(app) {
       payments: await paymentMethods(c.env, seller.id),
       counts,
       saleUrl: `${c.env.APP_URL}/s/${sale.slug}`,
+      priceCurrencies: { all: PRICE_CURRENCIES, on: PRICE_CURRENCIES_ON },
     });
   });
 
@@ -176,6 +177,8 @@ export function sellerRoutes(app) {
     const price = int(b.price_mxn, 0, 10000000);
     if (!title) return err(c, 'title_required');
     if (!price) return err(c, 'price_required');
+    const currency = b.price_currency || 'MXN';
+    if (!PRICE_CURRENCIES_ON.includes(currency)) return err(c, 'currency_unavailable');
     const auto = b.other_auto === false ? 0 : 1;
     let oTitle = str(b.other_title, 120), oDesc = str(b.other_desc, 1500);
     if (auto) {
@@ -187,14 +190,14 @@ export function sellerRoutes(app) {
     const category = str(b.category, 40);
     const room = str(b.room, 40);
     if (existing) {
-      await c.env.DB.prepare('UPDATE items SET title_en = ?, title_es = ?, desc_en = ?, desc_es = ?, price_mxn = ?, category = ?, room = ?, source_lang = ?, other_auto = ? WHERE id = ?')
-        .bind(f.title_en, f.title_es, f.desc_en, f.desc_es, price, category, room, src, auto, existing.id).run();
+      await c.env.DB.prepare('UPDATE items SET title_en = ?, title_es = ?, desc_en = ?, desc_es = ?, price_mxn = ?, price_currency = ?, category = ?, room = ?, source_lang = ?, other_auto = ? WHERE id = ?')
+        .bind(f.title_en, f.title_es, f.desc_en, f.desc_es, price, currency, category, room, src, auto, existing.id).run();
       return c.json({ ok: true, id: existing.id, ...f });
     }
     const id = randomId();
     const sort = (await c.env.DB.prepare('SELECT coalesce(max(sort), 0) + 1 AS s FROM items WHERE sale_id = ?').bind(sale.id).first()).s;
-    await c.env.DB.prepare('INSERT INTO items (id, sale_id, title_en, title_es, desc_en, desc_es, price_mxn, category, room, source_lang, other_auto, sort) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(id, sale.id, f.title_en, f.title_es, f.desc_en, f.desc_es, price, category, room, src, auto, sort).run();
+    await c.env.DB.prepare('INSERT INTO items (id, sale_id, title_en, title_es, desc_en, desc_es, price_mxn, price_currency, category, room, source_lang, other_auto, sort) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(id, sale.id, f.title_en, f.title_es, f.desc_en, f.desc_es, price, currency, category, room, src, auto, sort).run();
     return c.json({ ok: true, id, ...f });
   }
 
