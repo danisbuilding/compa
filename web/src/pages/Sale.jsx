@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n, useDefaultLang, pick } from '../i18n.jsx';
+import { useTheme } from '../themes.js';
 import { api, dateLabel, errorText, Field, Icon, LangSwitch, Loading, mxn, Sheet, usd } from '../lib.jsx';
 import { Footer } from './Home.jsx';
 import { useMoney } from '../money.jsx';
@@ -48,6 +49,7 @@ export default function Sale({ slug }) {
     if (i > 0) setIdx(i);
   }, [d]);
   useDefaultLang(d?.sale.default_lang);
+  useTheme(d?.sale.theme);
 
   const stories = useMemo(() => (d ? d.items.filter((i) => i.status !== 'sold') : []), [d]);
   useEffect(() => {

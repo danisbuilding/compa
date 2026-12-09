@@ -58,7 +58,7 @@ export function publicRoutes(app) {
     return c.json({
       sale: {
         slug: sale.slug, title_en: sale.title_en, title_es: sale.title_es, default_lang: sale.default_lang, status: sale.status,
-        delivery_enabled: !!sale.delivery_enabled, own_delivery_enabled: !!sale.own_delivery_enabled, pickup_area: sale.pickup_area,
+        delivery_enabled: !!sale.delivery_enabled, own_delivery_enabled: !!sale.own_delivery_enabled, pickup_area: sale.pickup_area, theme: sale.theme,
       },
       seller: publicSeller(seller),
       items: items.map(({ hold_inquiry_id, other_auto, source_lang, sale_id, ...i }) => i),
@@ -175,7 +175,7 @@ export function publicRoutes(app) {
         other_time: inq.other_time, address: parseJSON(inq.address, null), preferred_method: inq.preferred_method, created_at: inq.created_at,
         confirmed_at: inq.confirmed_at, reported_paid_at: inq.buyer_reported_paid_at, paid: !!paidPayment || inq.status === 'paid' || inq.status === 'done',
       },
-      sale: { slug: sale.slug, title_en: sale.title_en, title_es: sale.title_es, pickup_area: sale.pickup_area },
+      sale: { slug: sale.slug, title_en: sale.title_en, title_es: sale.title_es, pickup_area: sale.pickup_area, theme: sale.theme },
       seller: publicSeller(seller),
       contactLink: sellerContactLink(seller, inq.lang === 'es' ? `Hola ${seller.name}, te escribo sobre mi pedido: ${c.env.APP_URL}/r/${inq.token}` : `Hi ${seller.name}, about my request: ${c.env.APP_URL}/r/${inq.token}`, inq.lang),
       items: items.map((i) => ({ id: i.id, title_en: i.title_en, title_es: i.title_es, price_mxn: i.price_mxn, sold_elsewhere: i.status === 'sold' && i.hold_inquiry_id !== inq.id, photo: firstPhoto[i.id] || null })),

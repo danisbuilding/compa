@@ -44,7 +44,7 @@ function slots() {
 
 export function demoRoutes(app) {
   app.get('/api/s/demo', async (c) => c.json({
-    sale: { slug: 'demo', title_en: 'Ana’s moving sale', title_es: 'Venta de mudanza de Ana', default_lang: 'en', status: 'live', delivery_enabled: true, own_delivery_enabled: true, pickup_area: 'Arts district' },
+    sale: { slug: 'demo', title_en: 'Ana’s moving sale', title_es: 'Venta de mudanza de Ana', default_lang: 'en', status: 'live', delivery_enabled: true, own_delivery_enabled: true, pickup_area: 'Arts district', theme: 'sand' },
     seller: { name: 'Ana', channel: 'whatsapp' },
     items: ITEMS,
     slots: slots(),

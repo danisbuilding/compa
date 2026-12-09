@@ -418,5 +418,15 @@
  "settings.pickupAddressHint": "Private. Only buyers you share it with see it.",
  "settings.deliveryHint": "You set the cost on each request, once you see the address.",
  "settings.ownDelivery": "Buyers can arrange their own delivery",
- "settings.ownDeliveryHint": "They send a driver at one of your pickup times."
+ "settings.ownDeliveryHint": "They send a driver at one of your pickup times.",
+ "settings.colors": "Store colors",
+ "settings.colorsHint": "How your sale looks to buyers, and your PDF catalog.",
+ "settings.colorsPreview": "Preview your sale in these colors",
+ "theme.sand": "Sand",
+ "theme.autumn": "Autumn",
+ "theme.twilight": "Twilight",
+ "theme.tulum": "Tulum spa",
+ "theme.nordic": "Nordic retreat",
+ "theme.plum": "Plum",
+ "theme.rosewood": "Rosewood"
 }

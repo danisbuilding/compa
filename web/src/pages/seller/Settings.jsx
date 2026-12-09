@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n.jsx';
 import { api, errorText, Field, Icon, navigate, phoneLabel, Segmented, Toast, Toggle, useLocation, useToast } from '../../lib.jsx';
+import { THEMES } from '../../themes.js';
 import { useSeller } from './SellerApp.jsx';
 
 const METHODS = ['card', 'spei', 'debit_card', 'cash', 'venmo', 'zelle', 'paypal', 'wise'];
@@ -31,6 +32,11 @@ export default function Settings() {
     own_delivery_enabled: !!me.sale.own_delivery_enabled,
   });
   const [pay, setPay] = useState(me.payments);
+  const [theme, setTheme] = useState(me.sale.theme || 'sand');
+  const pickTheme = (id) => {
+    setTheme(id);
+    run('theme', () => api('/api/sale', { method: 'PUT', body: { theme: id } }));
+  };
   const [stripe, setStripe] = useState({ connected: s.stripe_connected, ready: s.stripe_ready });
   const [country, setCountry] = useState('MX');
   const [busy, setBusy] = useState('');
@@ -136,6 +142,29 @@ export default function Settings() {
         {sale.own_delivery_enabled && <p className="muted small">{t('settings.ownDeliveryHint')}</p>}
         <button className="btn" disabled={busy === 'sale'}>{t('save')}</button>
       </form>
+
+      <div className="block">
+        <h2 className="eyebrow">{t('settings.colors')}</h2>
+        <p className="muted small">{t('settings.colorsHint')}</p>
+        <div className="themes" role="radiogroup" aria-label={t('settings.colors')}>
+          {THEMES.map((th) => (
+            <button
+              key={th.id}
+              type="button"
+              role="radio"
+              className="theme-opt"
+              aria-checked={theme === th.id}
+              aria-pressed={theme === th.id}
+              disabled={busy === 'theme'}
+              onClick={() => pickTheme(th.id)}
+            >
+              <span className="theme-sw" aria-hidden="true">{th.sw.map((c) => <i key={c} style={{ background: c }} />)}</span>
+              <span className="theme-name">{t(`theme.${th.id}`)}</span>
+            </button>
+          ))}
+        </div>
+        <a className="link small" href={`/s/${me.sale.slug}?theme=${theme}`} target="_blank" rel="noreferrer">{t('settings.colorsPreview')}</a>
+      </div>
 
       <div className="block">
         <h2 className="eyebrow">{t('settings.payments')}</h2>

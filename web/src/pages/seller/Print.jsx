@@ -5,6 +5,7 @@ import qrcode from 'qrcode-generator';
 import { useI18n, pick } from '../../i18n.jsx';
 import { api, Icon, Link, Loading, navigate } from '../../lib.jsx';
 import { money } from '../../money.jsx';
+import { useTheme } from '../../themes.js';
 
 function qrSvg(text) {
   const q = qrcode(0, 'M');
@@ -23,6 +24,7 @@ export default function Print() {
     api('/api/items').then((r) => setItems(r.items.filter((i) => i.status !== 'sold'))).catch(() => setItems([]));
   }, []);
 
+  useTheme(me?.sale.theme);
   const title = me ? pick(me.sale, 'title', lang) : '';
   useEffect(() => {
     if (title) document.title = `${title} · Compa`;

@@ -275,6 +275,17 @@ S = {
  "settings.deliveryHint": ["You set the cost on each request, once you see the address.", "Pones el costo en cada pedido, cuando ves la dirección."],
  "settings.ownDelivery": ["Buyers can arrange their own delivery", "El comprador puede encargarse del envío"],
  "settings.ownDeliveryHint": ["They send a driver at one of your pickup times.", "Manda un chofer en uno de tus horarios para recoger."],
+ # store colors
+ "settings.colors": ["Store colors", "Colores de tu venta"],
+ "settings.colorsHint": ["How your sale looks to buyers, and your PDF catalog.", "Así ven tu venta tus compradores, y también tu catálogo PDF."],
+ "settings.colorsPreview": ["Preview your sale in these colors", "Ver tu venta con estos colores"],
+ "theme.sand": ["Sand", "Arena"],
+ "theme.autumn": ["Autumn", "Otoño"],
+ "theme.twilight": ["Twilight", "Crepúsculo"],
+ "theme.tulum": ["Tulum spa", "Spa Tulum"],
+ "theme.nordic": ["Nordic retreat", "Refugio nórdico"],
+ "theme.plum": ["Plum", "Ciruela"],
+ "theme.rosewood": ["Rosewood", "Palo de rosa"],
 }
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, '..', 'web', 'src', 'locales')

@@ -1,6 +1,6 @@
 // Seller API: profile, sale settings, payment methods, pieces, photos, availability, inquiries, Stripe.
 import { requireSeller } from './auth.js';
-import { randomId, now, str, int, err, cleanEmail, normalizePhone, slugify, parseJSON, METHODS, PARTS, LANGS, waLink, mailLink, todayCDMX, fulfilmentOf } from './util.js';
+import { randomId, now, str, int, err, cleanEmail, normalizePhone, slugify, parseJSON, METHODS, PARTS, LANGS, waLink, mailLink, todayCDMX, fulfilmentOf, THEMES } from './util.js';
 import { translate } from './services.js';
 import { releaseMessage } from './messages.js';
 import { createAccount, onboardingLink, getAccount, STRIPE_COUNTRIES } from './stripe.js';
@@ -129,8 +129,9 @@ export function sellerRoutes(app) {
     const own = 'own_delivery_enabled' in b ? (b.own_delivery_enabled ? 1 : 0) : sale.own_delivery_enabled;
     const area = 'pickup_area' in b ? str(b.pickup_area, 80) : sale.pickup_area;
     const address = 'pickup_address' in b ? str(b.pickup_address, 200) : sale.pickup_address;
-    await c.env.DB.prepare('UPDATE sales SET slug = ?, title_en = ?, title_es = ?, title_auto = ?, default_lang = ?, status = ?, delivery_enabled = ?, own_delivery_enabled = ?, pickup_area = ?, pickup_address = ? WHERE id = ?')
-      .bind(slug, titleEn, titleEs, auto, lang, status, delivery, own, area, address, sale.id).run();
+    const theme = THEMES.includes(b.theme) ? b.theme : sale.theme;
+    await c.env.DB.prepare('UPDATE sales SET slug = ?, title_en = ?, title_es = ?, title_auto = ?, default_lang = ?, status = ?, delivery_enabled = ?, own_delivery_enabled = ?, pickup_area = ?, pickup_address = ?, theme = ? WHERE id = ?')
+      .bind(slug, titleEn, titleEs, auto, lang, status, delivery, own, area, address, theme, sale.id).run();
     return c.json({ ok: true, slug, title_en: titleEn, title_es: titleEs });
   });
 

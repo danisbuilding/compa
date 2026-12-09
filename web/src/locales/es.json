@@ -418,5 +418,15 @@
  "settings.pickupAddressHint": "Privada. Solo la ve quien tú elijas.",
  "settings.deliveryHint": "Pones el costo en cada pedido, cuando ves la dirección.",
  "settings.ownDelivery": "El comprador puede encargarse del envío",
- "settings.ownDeliveryHint": "Manda un chofer en uno de tus horarios para recoger."
+ "settings.ownDeliveryHint": "Manda un chofer en uno de tus horarios para recoger.",
+ "settings.colors": "Colores de tu venta",
+ "settings.colorsHint": "Así ven tu venta tus compradores, y también tu catálogo PDF.",
+ "settings.colorsPreview": "Ver tu venta con estos colores",
+ "theme.sand": "Arena",
+ "theme.autumn": "Otoño",
+ "theme.twilight": "Crepúsculo",
+ "theme.tulum": "Spa Tulum",
+ "theme.nordic": "Refugio nórdico",
+ "theme.plum": "Ciruela",
+ "theme.rosewood": "Palo de rosa"
 }

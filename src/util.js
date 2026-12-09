@@ -95,3 +95,6 @@ export function currencyFor(country) {
 export function fulfilmentOf(inq) {
   return inq.own_delivery ? 'own' : inq.fulfilment;
 }
+
+// Store color themes; tokens live in web/src/styles.css ([data-theme=…]).
+export const THEMES = ['sand', 'autumn', 'twilight', 'tulum', 'nordic', 'plum', 'rosewood'];

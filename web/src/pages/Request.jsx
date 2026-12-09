@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useI18n, useDefaultLang, pick } from '../i18n.jsx';
+import { useTheme } from '../themes.js';
 import { api, copyText, dateLabel, errorText, Icon, LangSwitch, Loading, mxn, Toast, usd, useLocation, useToast } from '../lib.jsx';
 
 const USD = ['venmo', 'zelle'];
@@ -16,6 +17,7 @@ export default function Request({ token }) {
     load();
   }, [token]);
   useDefaultLang(d?.inquiry.lang);
+  useTheme(d?.sale.theme);
 
   // After Stripe, the webhook may take a few seconds.
   useEffect(() => {
