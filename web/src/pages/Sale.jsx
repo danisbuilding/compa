@@ -139,7 +139,7 @@ export default function Sale({ slug }) {
           </div>
         </section>
       ) : (
-        <section className="story empty-story"><p className="h2">{t('sale.allSold')}</p></section>
+        <section className="story empty-story"><p className="h2">{d.preview ? t('sale.emptyPreview') : t('sale.allSold')}</p></section>
       )}
 
       <section ref={railsRef} className="rails">

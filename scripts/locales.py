@@ -286,6 +286,7 @@ S = {
  "theme.nordic": ["Nordic retreat", "Refugio nórdico"],
  "theme.plum": ["Plum", "Ciruela"],
  "theme.rosewood": ["Rosewood", "Palo de rosa"],
+ "sale.emptyPreview": ["No pieces yet. Add your first one from Pieces.", "Aún no hay piezas. Agrega la primera desde Piezas."],
 }
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, '..', 'web', 'src', 'locales')
