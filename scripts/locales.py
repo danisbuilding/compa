@@ -107,7 +107,7 @@ S = {
  # settings
  "settings.welcome": ["Welcome. Add your name and how buyers reach you, then add pieces.", "Te damos la bienvenida. Agrega tu nombre y cómo te contactan, y luego tus piezas."],
  "settings.you": ["You", "Tú"], "settings.name": ["Name buyers see", "Nombre que ven tus compradores"],
- "settings.phone": ["WhatsApp number", "Número de WhatsApp"], "settings.phoneHint": ["With country code. Mexican numbers can be 10 digits.", "Con lada del país. En México bastan 10 dígitos."],
+ "settings.phone": ["WhatsApp number", "Número de WhatsApp"], "settings.phoneHint": ["With country code.", "Con lada del país."],
  "settings.email": ["Contact email", "Correo de contacto"], "settings.oneRequired": ["Phone, email or both. One is required.", "Teléfono, correo o ambos. Uno es obligatorio."],
  "settings.channel": ["Buyer messages go to", "Los mensajes te llegan por"], "settings.emailOpt": ["Email", "Correo"],
  "settings.notify": ["Email me about new requests", "Avisarme por correo de nuevas solicitudes"],

@@ -184,7 +184,7 @@
  "settings.you": "Tú",
  "settings.name": "Nombre que ven tus compradores",
  "settings.phone": "Número de WhatsApp",
- "settings.phoneHint": "Con lada del país. En México bastan 10 dígitos.",
+ "settings.phoneHint": "Con lada del país.",
  "settings.email": "Correo de contacto",
  "settings.oneRequired": "Teléfono, correo o ambos. Uno es obligatorio.",
  "settings.channel": "Los mensajes te llegan por",

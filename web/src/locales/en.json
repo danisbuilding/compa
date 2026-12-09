@@ -184,7 +184,7 @@
  "settings.you": "You",
  "settings.name": "Name buyers see",
  "settings.phone": "WhatsApp number",
- "settings.phoneHint": "With country code. Mexican numbers can be 10 digits.",
+ "settings.phoneHint": "With country code.",
  "settings.email": "Contact email",
  "settings.oneRequired": "Phone, email or both. One is required.",
  "settings.channel": "Buyer messages go to",
