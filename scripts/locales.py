@@ -287,7 +287,7 @@ S = {
  "theme.plum": ["Plum", "Ciruela"],
  "theme.rosewood": ["Rosewood", "Palo de rosa"],
  "sale.emptyPreview": ["No pieces yet. Add your first one from Pieces.", "Aún no hay piezas. Agrega la primera desde Piezas."],
- "home.haveOne": ["Have a catalog? Sign in", "¿Ya tienes catálogo? Entra"],
+ "home.yours": ["Your catalog", "Tu catálogo"],
 }
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, '..', 'web', 'src', 'locales')

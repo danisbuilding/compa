@@ -61,7 +61,9 @@ export default function Home() {
         <header className="hero-top">
           <span className="wordmark">Compa</span>
           <div className="hero-right">
-            {!signedIn && <button type="button" className="hero-signin" onClick={() => setSignin('signin')}>{t('home.signin')}</button>}
+            {signedIn
+              ? <button type="button" className="hero-signin" onClick={start}>{t('home.yours')}</button>
+              : <button type="button" className="hero-signin" onClick={() => setSignin('signin')}>{t('home.signin')}</button>}
             <div className="glass"><LangSwitch /></div>
           </div>
         </header>
@@ -70,10 +72,7 @@ export default function Home() {
           <p>{t('home.body')}</p>
           <div className="hero-actions">
             <button type="button" className="btn light" onClick={start}>{signedIn ? t('home.open') : t('home.cta')}</button>
-            <div className="hero-links">
-              <button type="button" className="hero-link" onClick={() => setDemo('')}>{t('home.demo')}</button>
-              {!signedIn && <button type="button" className="hero-link" onClick={() => setSignin('signin')}>{t('home.haveOne')}</button>}
-            </div>
+            <button type="button" className="hero-link" onClick={() => setDemo('')}>{t('home.demo')}</button>
           </div>
         </div>
       </section>
