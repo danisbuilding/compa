@@ -90,7 +90,7 @@ export default function Home() {
       </section>
       <Footer />
       {demo !== null && <DemoWindow item={demo} onClose={() => setDemo(null)} />}
-      {signin && <SignInWindow mode={signin} photo={u(HERO[now].id, 900)} onClose={() => setSignin(null)} />}
+      {signin && <SignInWindow mode={signin} photo={u(HERO[0].id, 900)} onClose={() => setSignin(null)} />}
     </main>
   );
 }
