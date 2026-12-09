@@ -44,7 +44,7 @@ Buyer (no account; request page via private link):
 Seller:
 
 1. Email-link sign-in; first-run settings: name, phone/email, primary channel, UI language, sale starting language, payment methods (Stripe onboarding for card), pickup area (public), exact pickup address (private), offer delivery, buyers can arrange their own delivery. A new seller stays on Settings until she leaves it.
-2. Add a piece — photos, title, price MXN, category/room, English description; Spanish fills in.
+2. Add a piece — up to 4 photos (the first is the main photo; any can be made main), title, price, category/room (each with Other), English description; Spanish fills in. Buyers swipe or tap through a piece's photos, then on to the next piece; dots show which photo.
 3. Pieces — list with Available / On hold / Sold.
 4. Availability — month calendar, windows per day, repeat weekly.
 5. Inquiries — by piece or by day; each person: contact, path, slot/address, preferred method, release status.

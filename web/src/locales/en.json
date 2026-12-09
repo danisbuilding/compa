@@ -84,8 +84,8 @@
  "editor.cleaning": "Cleaning the background…",
  "editor.framing": "Framing…",
  "editor.photoFailed": "That photo didn’t work. Try another.",
- "editor.cover": "Cover",
- "editor.makeCover": "Make cover",
+ "editor.cover": "Main photo",
+ "editor.makeCover": "Make main",
  "editor.notSaved": "Not saved yet",
  "editor.removePhoto": "Remove photo",
  "editor.clean": "Clean background",
@@ -388,7 +388,7 @@
  "err.invalid_status": "That didn’t work.",
  "err.invalid_image": "Use a JPG, PNG or WebP photo.",
  "err.image_too_large": "That photo is too big.",
- "err.too_many_photos": "Up to 8 photos per piece.",
+ "err.too_many_photos": "Up to 4 photos per piece.",
  "err.invalid_date": "Pick a date.",
  "err.no_methods": "Pick at least one payment method.",
  "err.invalid_country": "Pick your bank’s country.",
@@ -434,5 +434,6 @@
  "sale.emptyPreview": "No pieces yet. Add your first one from Pieces.",
  "home.yours": "Your catalog",
  "editor.currency": "Currency",
- "err.currency_unavailable": "That currency isn’t available yet. Use pesos for now."
+ "err.currency_unavailable": "That currency isn’t available yet. Use pesos for now.",
+ "editor.photoCount": "{n} of {max} photos. The first is the main one; buyers swipe to see the rest."
 }

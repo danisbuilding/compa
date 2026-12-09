@@ -84,8 +84,8 @@
  "editor.cleaning": "Limpiando el fondo…",
  "editor.framing": "Enmarcando…",
  "editor.photoFailed": "Esa foto no funcionó. Prueba otra.",
- "editor.cover": "Portada",
- "editor.makeCover": "Usar de portada",
+ "editor.cover": "Foto principal",
+ "editor.makeCover": "Hacer principal",
  "editor.notSaved": "Sin guardar",
  "editor.removePhoto": "Quitar foto",
  "editor.clean": "Limpiar fondo",
@@ -388,7 +388,7 @@
  "err.invalid_status": "Eso no funcionó.",
  "err.invalid_image": "Usa una foto JPG, PNG o WebP.",
  "err.image_too_large": "Esa foto es muy pesada.",
- "err.too_many_photos": "Hasta 8 fotos por pieza.",
+ "err.too_many_photos": "Hasta 4 fotos por pieza.",
  "err.invalid_date": "Elige una fecha.",
  "err.no_methods": "Elige al menos un método de pago.",
  "err.invalid_country": "Elige el país de tu banco.",
@@ -434,5 +434,6 @@
  "sale.emptyPreview": "Aún no hay piezas. Agrega la primera desde Piezas.",
  "home.yours": "Tu catálogo",
  "editor.currency": "Moneda",
- "err.currency_unavailable": "Esa moneda aún no está disponible. Por ahora usa pesos."
+ "err.currency_unavailable": "Esa moneda aún no está disponible. Por ahora usa pesos.",
+ "editor.photoCount": "{n} de {max} fotos. La primera es la principal; los compradores deslizan para ver las demás."
 }

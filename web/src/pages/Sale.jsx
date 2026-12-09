@@ -37,6 +37,7 @@ export default function Sale({ slug }) {
   const sl = useShortlist(slug);
   const topRef = useRef();
   const railsRef = useRef();
+  const swipe = useRef(null);
 
   useEffect(() => {
     api(`/api/s/${slug}`).then(setD).catch((e) => setError(e.code));
@@ -57,6 +58,11 @@ export default function Sale({ slug }) {
     const known = new Set(stories.map((i) => i.id));
     sl.ids.filter((id) => !known.has(id)).forEach(sl.remove);
   }, [d]);
+
+  // Load the current piece's other photos ahead of a swipe.
+  useEffect(() => {
+    for (const p of stories[idx]?.photos.slice(1) || []) new Image().src = p.url;
+  }, [stories, idx]);
 
   if (error) return <SaleMessage code={error} />;
   if (!d) return <Loading />;
@@ -94,7 +100,20 @@ export default function Sale({ slug }) {
       <div ref={topRef} />
       {item ? (
         <section className="story" aria-label={t('sale.stories')}>
-          <div className="story-media">
+          <div
+            className="story-media"
+            onTouchStart={(e) => { swipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+            onTouchEnd={(e) => {
+              const s = swipe.current;
+              swipe.current = null;
+              if (!s) return;
+              const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y;
+              if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+              // Swipe moves through this piece's photos, then on to the next or previous piece.
+              if (dx < 0) pi < item.photos.length - 1 ? setPi(pi + 1) : idx < stories.length - 1 && go(1);
+              else pi > 0 ? setPi(pi - 1) : idx > 0 && go(-1);
+            }}
+          >
             <div className="bars" aria-hidden="true">
               {stories.map((s, i) => <span key={s.id} className={i < idx ? 'done' : i === idx ? 'now' : ''} />)}
             </div>

@@ -6,6 +6,7 @@ import { releaseMessage } from './messages.js';
 import { createAccount, onboardingLink, getAccount, STRIPE_COUNTRIES } from './stripe.js';
 
 export const photoUrl = (key) => `/p/${key}`;
+export const MAX_PHOTOS = 4; // per piece; the first is the main photo
 
 export async function itemsWithPhotos(env, saleId, where = '') {
   const items = (await env.DB.prepare(`SELECT * FROM items WHERE sale_id = ? ${where} ORDER BY sort, created_at`).bind(saleId).all()).results;
@@ -246,7 +247,7 @@ export function sellerRoutes(app) {
     const buf = await c.req.arrayBuffer();
     if (!buf.byteLength || buf.byteLength > 6 * 1024 * 1024) return err(c, 'image_too_large');
     const count = (await c.env.DB.prepare('SELECT count(*) AS n FROM item_photos WHERE item_id = ?').bind(item.id).first()).n;
-    if (count >= 8) return err(c, 'too_many_photos');
+    if (count >= MAX_PHOTOS) return err(c, 'too_many_photos');
     const ext = type.split('/')[1].replace('jpeg', 'jpg');
     const key = `${item.sale_id}/${item.id}/${randomId(9)}.${ext}`;
     await c.env.PHOTOS.put(key, buf, { httpMetadata: { contentType: type, cacheControl: 'public, max-age=31536000, immutable' } });

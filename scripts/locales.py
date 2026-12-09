@@ -55,7 +55,7 @@ S = {
  "editor.loadingModel": ["Getting ready… the first time takes a minute", "Preparando… la primera vez tarda un minuto"],
  "editor.cleaning": ["Cleaning the background…", "Limpiando el fondo…"], "editor.framing": ["Framing…", "Enmarcando…"],
  "editor.photoFailed": ["That photo didn’t work. Try another.", "Esa foto no funcionó. Prueba otra."],
- "editor.cover": ["Cover", "Portada"], "editor.makeCover": ["Make cover", "Usar de portada"], "editor.notSaved": ["Not saved yet", "Sin guardar"],
+ "editor.cover": ["Main photo", "Foto principal"], "editor.makeCover": ["Make main", "Hacer principal"], "editor.notSaved": ["Not saved yet", "Sin guardar"],
  "editor.removePhoto": ["Remove photo", "Quitar foto"],
  "editor.clean": ["Clean background", "Limpiar fondo"], "editor.cleanHint": ["Best for single objects. Turn off for rugs and art.", "Ideal para objetos sueltos. Apágalo para tapetes y arte."],
  "editor.title": ["Name", "Nombre"], "editor.price": ["Price", "Precio"], "editor.room": ["Room", "Cuarto"],
@@ -246,7 +246,7 @@ S = {
  "err.title_required": ["Add a name.", "Agrega un nombre."], "err.price_required": ["Add a price.", "Agrega un precio."],
  "err.not_found": ["Not found.", "No se encontró."], "err.invalid_status": ["That didn’t work.", "Eso no funcionó."],
  "err.invalid_image": ["Use a JPG, PNG or WebP photo.", "Usa una foto JPG, PNG o WebP."], "err.image_too_large": ["That photo is too big.", "Esa foto es muy pesada."],
- "err.too_many_photos": ["Up to 8 photos per piece.", "Hasta 8 fotos por pieza."], "err.invalid_date": ["Pick a date.", "Elige una fecha."],
+ "err.too_many_photos": ["Up to 4 photos per piece.", "Hasta 4 fotos por pieza."], "err.invalid_date": ["Pick a date.", "Elige una fecha."],
  "err.no_methods": ["Pick at least one payment method.", "Elige al menos un método de pago."], "err.invalid_country": ["Pick your bank’s country.", "Elige el país de tu banco."],
  "err.stripe_not_configured": ["Card payments aren’t switched on in Compa yet.", "Los pagos con tarjeta aún no están activos en Compa."],
  "err.stripe_error": ["Stripe didn’t accept that. Try again.", "Stripe no lo aceptó. Intenta de nuevo."],
@@ -290,6 +290,7 @@ S = {
  "home.yours": ["Your catalog", "Tu catálogo"],
  "editor.currency": ["Currency", "Moneda"],
  "err.currency_unavailable": ["That currency isn’t available yet. Use pesos for now.", "Esa moneda aún no está disponible. Por ahora usa pesos."],
+ "editor.photoCount": ["{n} of {max} photos. The first is the main one; buyers swipe to see the rest.", "{n} de {max} fotos. La primera es la principal; los compradores deslizan para ver las demás."],
 }
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, '..', 'web', 'src', 'locales')

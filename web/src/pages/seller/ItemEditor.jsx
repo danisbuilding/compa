@@ -5,6 +5,7 @@ import { framePhoto } from '../../photo.js';
 import { useSeller } from './SellerApp.jsx';
 
 const ROOMS = ['living', 'dining', 'bedroom', 'kitchen', 'studio', 'bathroom', 'outdoor', 'closet', 'other'];
+const MAX_PHOTOS = 4; // matches MAX_PHOTOS in src/seller.js
 const CATS = ['furniture', 'lighting', 'decor', 'ceramics', 'kitchen', 'textiles', 'art', 'electronics', 'clothing', 'plants', 'books', 'ride', 'other'];
 
 export default function ItemEditor({ id }) {
@@ -48,7 +49,9 @@ export default function ItemEditor({ id }) {
 
   async function addFiles(files) {
     setError('');
-    for (const file of [...files].slice(0, 8)) {
+    const room = MAX_PHOTOS - photos.length - pending.length;
+    if ([...files].length > room) setError(t('err.too_many_photos'));
+    for (const file of [...files].slice(0, Math.max(0, room))) {
       setBusy('photo');
       try {
         const out = await framePhoto(file, {
@@ -123,19 +126,22 @@ export default function ItemEditor({ id }) {
             <button type="button" className="tile-x" aria-label={t('editor.removePhoto')} onClick={() => removePhoto(p)}><Icon name="close" size={14} /></button>
           </figure>
         ))}
-        {pending.map((p) => (
+        {pending.map((p, i) => (
           <figure key={p.key} className="photo-tile">
             <img src={p.url} alt="" />
-            <span className="chip on-photo">{t('editor.notSaved')}</span>
+            <span className="chip on-photo">{photos.length === 0 && i === 0 ? t('editor.cover') : t('editor.notSaved')}</span>
             <button type="button" className="tile-x" aria-label={t('editor.removePhoto')} onClick={() => setPending((xs) => xs.filter((x) => x.key !== p.key))}><Icon name="close" size={14} /></button>
           </figure>
         ))}
-        <button type="button" className="photo-add" onClick={() => fileRef.current.click()} disabled={busy === 'photo'}>
-          <Icon name="camera" size={26} />
-          <span>{busy === 'photo' ? progress || t('editor.working') : t('editor.addPhoto')}</span>
-        </button>
+        {(photos.length + pending.length < MAX_PHOTOS || busy === 'photo') && (
+          <button type="button" className="photo-add" onClick={() => fileRef.current.click()} disabled={busy === 'photo'}>
+            <Icon name="camera" size={26} />
+            <span>{busy === 'photo' ? progress || t('editor.working') : t('editor.addPhoto')}</span>
+          </button>
+        )}
         <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
       </div>
+      <p className="muted small photo-count">{t('editor.photoCount', { n: photos.length + pending.length, max: MAX_PHOTOS })}</p>
       <div className="row between">
         <span className="small">{t('editor.clean')}<br /><span className="muted">{t('editor.cleanHint')}</span></span>
         <Toggle checked={clean} onChange={setClean} label={t('editor.clean')} />
