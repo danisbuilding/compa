@@ -104,6 +104,7 @@ const P = {
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z',
   card: 'M3 6h18v12H3zM3 10h18',
   external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
 };
 export function Icon({ name, size = 18, fill = 'none', stroke = 1.6, ...rest }) {
   return (

@@ -62,6 +62,10 @@ export default function Pieces() {
             <Icon name="copy" size={16} />
             {t('pieces.copyLink')}
           </button>
+          <Link className="btn small ghost" to="/seller/print">
+            <Icon name="download" size={16} />
+            {t('print.cta')}
+          </Link>
         </div>
       </div>
 
