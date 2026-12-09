@@ -347,3 +347,42 @@ select { width: auto; }
   .show-rail::-webkit-scrollbar-thumb, .rail-row::-webkit-scrollbar-thumb, .highlights::-webkit-scrollbar-thumb { background: var(--sand-line); border-radius: 3px; }
   .show-rail { padding-bottom: 12px; }
 }
+
+/* sign-in card: window over the homepage, and /seller/login */
+.hero-right { display: flex; align-items: center; gap: 14px; }
+.hero-signin { border: 0; background: none; color: #fff; font-size: 14px; padding: 8px 2px; opacity: 0.9; }
+.hero-signin:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+.signin-wrap { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; }
+.signin-scrim { position: absolute; inset: 0; background: rgba(30, 24, 18, 0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade-in 0.25s ease; }
+.signin-card { position: relative; width: 100%; max-width: 440px; background: #fff; border-radius: 26px 26px 0 0; overflow: hidden; box-shadow: 0 30px 80px rgba(30, 24, 18, 0.35); animation: rise-in 0.35s ease; max-height: 94svh; overflow-y: auto; }
+.signin-photo { position: relative; height: 150px; padding: 10px 10px 0; }
+.signin-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; display: block; }
+.signin-photo::after { content: ''; position: absolute; inset: 6px 6px -4px; border: 1px solid var(--sand-line); border-radius: 19px; pointer-events: none; }
+.signin-close { position: absolute; right: 18px; top: 18px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.92); color: var(--ink); display: flex; align-items: center; justify-content: center; z-index: 2; }
+.signin-body { padding: 22px 26px calc(26px + env(safe-area-inset-bottom)); }
+.signin-body h2 { font-family: var(--serif); font-weight: 300; font-size: 34px; line-height: 1.05; letter-spacing: -0.01em; margin: 0; }
+.signin-body form > p:not(.signin-fine):not(.error), .signin-sent p { color: var(--ink-2); font-size: 15px; line-height: 1.5; margin: 10px 0 0; }
+.signin-field { display: flex; flex-direction: column; gap: 6px; margin: 20px 0 14px; }
+.signin-field span { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+.signin-field input { min-height: 52px; border-radius: 14px; }
+.signin-body .btn.wide { border-radius: 999px; min-height: 52px; }
+.signin-body .error { margin: -4px 0 12px; }
+.signin-fine { font-size: 12px; color: var(--muted); text-align: center; margin: 14px 0 0; line-height: 1.5; }
+.signin-fine a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--sand-line); }
+.signin-fine + .signin-fine { margin-top: 6px; }
+.signin-sent { text-align: center; padding: 6px 0 4px; display: flex; flex-direction: column; align-items: center; }
+.signin-mark { width: 52px; height: 52px; border-radius: 50%; background: var(--sand-soft); color: var(--ink); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; box-shadow: inset 0 0 0 1px var(--sand-line); }
+.signin-sent .btn { margin-top: 16px; }
+.signin-again { border: 0; background: none; margin-top: 14px; font-size: 14px; color: var(--muted); text-decoration: underline dotted; text-underline-offset: 4px; }
+.signin-page { position: relative; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 84px 16px 32px; background: #d9d2c7; }
+.signin-bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.signin-page::before { content: ''; position: fixed; inset: 0; background: rgba(30, 24, 18, 0.35); z-index: 1; }
+.signin-page .hero-top { position: fixed; }
+.signin-page .hero-top .wordmark { color: #fff; font-size: 26px; text-decoration: none; }
+.signin-page .signin-card { border-radius: 26px; z-index: 2; animation: none; }
+@media (min-width: 600px) {
+  .signin-wrap { align-items: center; }
+  .signin-card { border-radius: 26px; }
+  .signin-photo { height: 170px; }
+}
+@media (prefers-reduced-motion: reduce) { .signin-card, .signin-scrim { animation: none; } }

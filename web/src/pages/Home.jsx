@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n, useStartLang } from '../i18n.jsx';
-import { Icon, LangSwitch, Link } from '../lib.jsx';
+import { api, Icon, LangSwitch, Link, navigate } from '../lib.jsx';
+import { SignInWindow } from './SignIn.jsx';
 import { useMoney } from '../money.jsx';
 
 // Photos: Unsplash (free to use). Prices are in MXN and shown in the visitor's currency.
@@ -37,6 +38,10 @@ export default function Home() {
   const now = useRotation(HERO.length);
   const [demo, setDemo] = useState(null); // null = closed, '' = from the start, or a piece id
   const railRef = useRef();
+  const [signin, setSignin] = useState(null); // null, 'create' or 'signin'
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => { api('/api/me').then(() => setSignedIn(true)).catch(() => {}); }, []);
+  const start = () => (signedIn ? navigate('/seller') : setSignin('create'));
   const scrollRail = (dir) => railRef.current?.scrollBy({ left: dir * railRef.current.clientWidth * 0.8, behavior: 'smooth' });
   return (
     <main className="home">
@@ -55,13 +60,16 @@ export default function Home() {
         ))}
         <header className="hero-top">
           <span className="wordmark">Compa</span>
-          <div className="glass"><LangSwitch /></div>
+          <div className="hero-right">
+            {!signedIn && <button type="button" className="hero-signin" onClick={() => setSignin('signin')}>{t('home.signin')}</button>}
+            <div className="glass"><LangSwitch /></div>
+          </div>
         </header>
         <div className="hero-copy">
           <h1>{t('home.title')}</h1>
           <p>{t('home.body')}</p>
           <div className="hero-actions">
-            <Link className="btn light" to="/seller/login">{t('home.cta')}</Link>
+            <button type="button" className="btn light" onClick={start}>{signedIn ? t('home.open') : t('home.cta')}</button>
             <button type="button" className="hero-link" onClick={() => setDemo('')}>{t('home.demo')}</button>
           </div>
         </div>
@@ -82,6 +90,7 @@ export default function Home() {
       </section>
       <Footer />
       {demo !== null && <DemoWindow item={demo} onClose={() => setDemo(null)} />}
+      {signin && <SignInWindow mode={signin} photo={u(HERO[now].id, 900)} onClose={() => setSignin(null)} />}
     </main>
   );
 }

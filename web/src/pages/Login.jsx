@@ -1,54 +1,20 @@
-import { useState } from 'react';
-import { useI18n } from '../i18n.jsx';
-import { api, errorText, Field, LangSwitch, useLocation, Wordmark } from '../lib.jsx';
+import { useI18n, useStartLang } from '../i18n.jsx';
+import { LangSwitch, Link, useLocation } from '../lib.jsx';
+import { SignInCard, signInPhoto } from './SignIn.jsx';
 
+// /seller/login: the sign-in card over a photo (expired links and signed-out sellers land here).
 export default function Login() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const { query } = useLocation();
-  const [email, setEmail] = useState('');
-  const [state, setState] = useState('idle');
-  const [error, setError] = useState(query.get('expired') ? t('login.expired') : '');
-  const [devLink, setDevLink] = useState('');
-
-  async function submit(e) {
-    e.preventDefault();
-    setState('sending');
-    setError('');
-    try {
-      const r = await api('/api/auth/request', { method: 'POST', body: { email, lang } });
-      if (r.devLink) setDevLink(r.devLink);
-      setState('sent');
-    } catch (err) {
-      setError(errorText(t, err));
-      setState('idle');
-    }
-  }
-
+  useStartLang('en');
   return (
-    <main className="narrow">
-      <header className="bar">
-        <Wordmark />
-        <LangSwitch />
+    <main className="signin-page">
+      <img className="signin-bg" src={signInPhoto('1775029676739-86443af4010d', 1600)} alt="" />
+      <header className="hero-top">
+        <Link to="/" className="wordmark">Compa</Link>
+        <div className="glass"><LangSwitch /></div>
       </header>
-      <section className="card-pad">
-        <h1 className="h1">{t('login.title')}</h1>
-        {state === 'sent' ? (
-          <>
-            <p className="lead">{t('login.sent', { email })}</p>
-            {devLink && <a className="btn" href={devLink}>{t('login.devLink')}</a>}
-            <button className="link" onClick={() => setState('idle')}>{t('login.again')}</button>
-          </>
-        ) : (
-          <form onSubmit={submit} className="stack">
-            <p className="lead">{t('login.body')}</p>
-            <Field label={t('login.email')}>
-              <input type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-            </Field>
-            {error && <p className="error" role="alert">{error}</p>}
-            <button className="btn" disabled={state === 'sending'}>{state === 'sending' ? t('sending') : t('login.send')}</button>
-          </form>
-        )}
-      </section>
+      <SignInCard mode="signin" photo={signInPhoto('1795640010496-c8c895835118')} error={query.get('expired') ? t('login.expired') : ''} />
     </main>
   );
 }
