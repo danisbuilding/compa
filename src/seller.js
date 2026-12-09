@@ -1,6 +1,6 @@
 // Seller API: profile, sale settings, payment methods, pieces, photos, availability, inquiries, Stripe.
 import { requireSeller } from './auth.js';
-import { randomId, now, str, int, err, cleanEmail, normalizePhone, slugify, parseJSON, METHODS, PARTS, LANGS, waLink, mailLink, todayCDMX } from './util.js';
+import { randomId, now, str, int, err, cleanEmail, normalizePhone, slugify, parseJSON, METHODS, PARTS, LANGS, waLink, mailLink, todayCDMX, fulfilmentOf } from './util.js';
 import { translate } from './services.js';
 import { releaseMessage } from './messages.js';
 import { createAccount, onboardingLink, getAccount, STRIPE_COUNTRIES } from './stripe.js';
@@ -126,10 +126,11 @@ export function sellerRoutes(app) {
     }
     const status = ['draft', 'live', 'closed'].includes(b.status) ? b.status : sale.status;
     const delivery = 'delivery_enabled' in b ? (b.delivery_enabled ? 1 : 0) : sale.delivery_enabled;
-    const fee = 'delivery_fee_mxn' in b ? int(b.delivery_fee_mxn, 0, 100000) : sale.delivery_fee_mxn;
+    const own = 'own_delivery_enabled' in b ? (b.own_delivery_enabled ? 1 : 0) : sale.own_delivery_enabled;
     const area = 'pickup_area' in b ? str(b.pickup_area, 80) : sale.pickup_area;
-    await c.env.DB.prepare('UPDATE sales SET slug = ?, title_en = ?, title_es = ?, title_auto = ?, default_lang = ?, status = ?, delivery_enabled = ?, delivery_fee_mxn = ?, pickup_area = ? WHERE id = ?')
-      .bind(slug, titleEn, titleEs, auto, lang, status, delivery, fee, area, sale.id).run();
+    const address = 'pickup_address' in b ? str(b.pickup_address, 200) : sale.pickup_address;
+    await c.env.DB.prepare('UPDATE sales SET slug = ?, title_en = ?, title_es = ?, title_auto = ?, default_lang = ?, status = ?, delivery_enabled = ?, own_delivery_enabled = ?, pickup_area = ?, pickup_address = ? WHERE id = ?')
+      .bind(slug, titleEn, titleEs, auto, lang, status, delivery, own, area, address, sale.id).run();
     return c.json({ ok: true, slug, title_en: titleEn, title_es: titleEs });
   });
 
@@ -309,7 +310,7 @@ export function sellerRoutes(app) {
     for (const l of links) (byInq[l.inquiry_id] ||= []).push(l);
     const relBy = Object.fromEntries(rel.map((r) => [r.inquiry_id, parseJSON(r.methods, [])]));
     return c.json({
-      inquiries: rows.map((r) => ({ ...r, address: parseJSON(r.address, null), items: byInq[r.id] || [], released: relBy[r.id] || null })),
+      inquiries: rows.map((r) => ({ ...r, fulfilment: fulfilmentOf(r), address: parseJSON(r.address, null), items: byInq[r.id] || [], released: relBy[r.id] || null })),
     });
   });
 
@@ -328,7 +329,7 @@ export function sellerRoutes(app) {
       'SELECT items.id AS item_id, inquiries.buyer_name FROM items JOIN inquiries ON inquiries.id = items.hold_inquiry_id WHERE items.id IN (SELECT item_id FROM inquiry_items WHERE inquiry_id = ?)'
     ).bind(inq.id).all()).results;
     return c.json({
-      inquiry: { ...inq, address: parseJSON(inq.address, null) },
+      inquiry: { ...inq, fulfilment: fulfilmentOf(inq), address: parseJSON(inq.address, null) },
       items: await inquiryItems(c.env, inq.id),
       release: await activeRelease(c.env, inq.id),
       payments,
@@ -344,8 +345,13 @@ export function sellerRoutes(app) {
     const seller = c.get('seller');
     const b = await c.req.json().catch(() => ({}));
     const pm = await paymentMethods(c.env, seller.id);
-    const methods = (b.methods || []).filter((m) => METHODS.includes(m) && pm[m]?.enabled);
-    if (!methods.length) return err(c, 'no_methods');
+    const canAddress = inq.fulfilment !== 'delivery' && !!c.get('sale').pickup_address;
+    const methods = [...new Set(b.methods || [])].filter((m) => (METHODS.includes(m) && pm[m]?.enabled) || (m === 'address' && canAddress));
+    if (!methods.length) {
+      await c.env.DB.prepare('UPDATE releases SET revoked_at = ? WHERE inquiry_id = ? AND revoked_at IS NULL').bind(now(), inq.id).run();
+      if (inq.status === 'released') await c.env.DB.prepare("UPDATE inquiries SET status = 'new' WHERE id = ?").bind(inq.id).run();
+      return c.json({ ok: true, link: null });
+    }
     await c.env.DB.batch([
       c.env.DB.prepare('UPDATE releases SET revoked_at = ? WHERE inquiry_id = ? AND revoked_at IS NULL').bind(now(), inq.id),
       c.env.DB.prepare('INSERT INTO releases (id, inquiry_id, methods) VALUES (?, ?, ?)').bind(randomId(), inq.id, JSON.stringify(methods)),
@@ -355,6 +361,17 @@ export function sellerRoutes(app) {
     const text = releaseMessage({ lang: inq.lang, buyerName: inq.buyer_name, sellerName: seller.name || '', requestUrl });
     const link = inq.buyer_phone ? waLink(inq.buyer_phone, text) : mailLink(inq.buyer_email, inq.lang === 'es' ? 'Tu pedido en Compa' : 'Your Compa request', text);
     return c.json({ ok: true, link });
+  });
+
+  // Seller delivery is priced per request, once the seller sees where it's going.
+  app.put('/api/inquiries/:id/delivery', async (c) => {
+    const inq = await ownInquiry(c);
+    if (!inq) return err(c, 'not_found', 404);
+    if (inq.fulfilment !== 'delivery') return err(c, 'not_delivery');
+    const b = await c.req.json().catch(() => ({}));
+    const fee = b.fee === null || b.fee === '' ? null : int(b.fee, 0, 100000);
+    await c.env.DB.prepare('UPDATE inquiries SET delivery_fee_mxn = ? WHERE id = ?').bind(fee, inq.id).run();
+    return c.json({ ok: true, fee });
   });
 
   app.post('/api/inquiries/:id/revoke', async (c) => {

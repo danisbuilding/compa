@@ -14,7 +14,7 @@ Compa is a bilingual (English/Spanish) catalog and inquiry tool for people selli
 | Translation | Title and description auto-translated on save (Workers AI), editable; no review step. |
 | Seller contact | Name + phone and/or email (one required). Seller picks a primary channel; buyer messages open WhatsApp (`wa.me`) or email (`mailto:`) accordingly. |
 | Buyer contact | Name + phone and/or email (one required). |
-| Fulfilment | Pickup (a day + window the seller offered, or "suggest another time") or transfer + delivery (street, colonia, CP; seller's delivery fee). |
+| Fulfilment | Three options (Dec 9 2026): **Pick up** (a day + window the seller offered, or "suggest another time"); **Delivery** by the seller (street, colonia, CP; the seller sets the cost on each request after seeing the address, no flat fee); **I'll arrange delivery** (buyer's driver collects at a pickup time; driver details go over WhatsApp). Each of the last two is a seller setting. All payment methods, cash included, stay available. |
 | Availability | Seller marks days with Morning 9–12, Afternoon 12–18, Evening 18–21. No cap per slot. |
 | Holds | Seller-only, per piece, optionally for a named buyer. Inquiries never hold anything. |
 | Payment | Buyer states a preferred method; nothing is paid until the seller releases details to that buyer from the buyer panel. |
@@ -34,19 +34,19 @@ Buyer (no account; request page via private link):
 1. Sale page `/s/:slug` — stories, then highlights and rails. Heart adds to shortlist; a shortlist pill stays on screen after the first save.
 2. Shortlist sheet — pieces, total, "I'm interested".
 3. Details — name, phone and/or email, pickup or transfer + delivery.
-4. Pickup: day + window from availability, or suggest another time. Delivery: address + fee.
+4. Pickup or I'll arrange delivery: day + window from availability, or suggest another time. Delivery: address; the cost shows as "Ana confirms" until the seller sets it.
 5. Preferred payment — the seller's enabled methods, for either path. Nothing is charged.
 6. Saved — inquiry stored; WhatsApp or email opens with the message pre-written in the buyer's language.
 7. Request page `/r/:token` — steps (sent, confirmed, pay, pickup/delivery). Released payment details and the card button appear here; "I've paid" notifies the seller.
 
 Seller:
 
-1. Email-link sign-in; first-run settings: name, phone/email, primary channel, UI language, sale starting language, payment methods (Stripe onboarding for card), delivery fee, pickup area.
+1. Email-link sign-in; first-run settings: name, phone/email, primary channel, UI language, sale starting language, payment methods (Stripe onboarding for card), pickup area (public), exact pickup address (private), offer delivery, buyers can arrange their own delivery. A new seller stays on Settings until she leaves it.
 2. Add a piece — photos, title, price MXN, category/room, English description; Spanish fills in.
 3. Pieces — list with Available / On hold / Sold.
 4. Availability — month calendar, windows per day, repeat weekly.
 5. Inquiries — by piece or by day; each person: contact, path, slot/address, preferred method, release status.
-6. Buyer panel — message the buyer, hold pieces for them, choose which payment methods to release, take back, mark paid, mark picked up/delivered.
+6. Buyer panel — message the buyer, hold pieces for them, set the delivery cost (seller delivery), one switch per payment method plus Pickup address (pickup / arranged delivery) that shows or hides it on the buyer's page at once, mark paid, mark picked up/delivered.
 7. Share — copy the sale link; Open Graph preview (photo, title, price range) shows in WhatsApp.
 
 ## Payments
@@ -64,7 +64,7 @@ The seller's release is the only gate: no payment details and no card button unt
 | PayPal | paypal.me link | Link + amount | USD or MXN |
 | Wise | Email or @tag | Details + amount | USD or MXN |
 
-- Buyer panel pre-ticks the buyer's preferred method. "Release" records methods + time and opens WhatsApp/email to the buyer with their request-page link. "Take back" hides them.
+- Switches, nothing pre-ticked (Dec 9 2026). Each change records what is shared (methods, and `address` for the exact pickup address) and offers "Send {name} the link" (WhatsApp/email). Turning everything off takes it all back. "I've paid" is available as soon as any manual method is shared, even before a delivery cost is set; the card button waits for the cost.
 - A completed card payment marks those pieces Sold and expires other open card links for them. Manual methods change status only on the seller's "Mark paid"; the buyer's "I've paid" only notifies.
 - USD amounts: daily MXN→USD rate (Frankfurter/ECB), cached in `fx_rates`, shown as approximate.
 - Stripe Connect, same pattern as Vivibra (`danisbuilding/vivibra`, `supabase/functions/stripe-connect-onboard`): `accounts.create` with the seller's country (US, MX, …), `controller: { stripe_dashboard: { type: 'full' }, fees: { payer: 'account' }, losses: { payments: 'stripe' }, requirement_collection: 'stripe' }`, then `accountLinks.create` for onboarding. Checkout Sessions are direct charges on the seller's account; money goes straight to the seller. No platform fee in v1. Completion via Connect webhook. Reuses Vivibra's `STRIPE_CONNECT_SECRET_KEY`. Fallback DP approved: if Mexican onboarding causes trouble, offer card only to sellers with a US bank account.

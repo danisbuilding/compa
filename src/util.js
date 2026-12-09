@@ -90,3 +90,8 @@ export function currencyFor(country) {
   if (EURO.includes(c)) return 'EUR';
   return 'USD';
 }
+
+// 'pickup' | 'delivery' (seller delivers) | 'own' (buyer arranges delivery; their driver collects at a pickup time).
+export function fulfilmentOf(inq) {
+  return inq.own_delivery ? 'own' : inq.fulfilment;
+}

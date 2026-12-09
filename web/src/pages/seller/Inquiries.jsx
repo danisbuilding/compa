@@ -9,8 +9,9 @@ export function statusLabel(t, inq) {
 
 export function wantLine(t, lang, inq) {
   if (inq.fulfilment === 'delivery') return `${t('inq.delivery')} · ${[inq.address?.colonia].filter(Boolean).join('')}`;
-  if (inq.slot_date) return `${t('inq.pickup')} · ${dateLabel(inq.slot_date, lang)} · ${t(`part.${inq.slot_window}`)}`;
-  return `${t('inq.pickup')} · ${inq.other_time}`;
+  const how = inq.fulfilment === 'own' ? t('inq.own') : t('inq.pickup');
+  if (inq.slot_date) return `${how} · ${dateLabel(inq.slot_date, lang)} · ${t(`part.${inq.slot_window}`)}`;
+  return `${how} · ${inq.other_time}`;
 }
 
 export default function Inquiries() {

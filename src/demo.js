@@ -44,7 +44,7 @@ function slots() {
 
 export function demoRoutes(app) {
   app.get('/api/s/demo', async (c) => c.json({
-    sale: { slug: 'demo', title_en: 'Ana’s moving sale', title_es: 'Venta de mudanza de Ana', default_lang: 'en', status: 'live', delivery_enabled: true, delivery_fee_mxn: 250, pickup_area: 'Arts district' },
+    sale: { slug: 'demo', title_en: 'Ana’s moving sale', title_es: 'Venta de mudanza de Ana', default_lang: 'en', status: 'live', delivery_enabled: true, own_delivery_enabled: true, pickup_area: 'Arts district' },
     seller: { name: 'Ana', channel: 'whatsapp' },
     items: ITEMS,
     slots: slots(),
@@ -67,7 +67,7 @@ export function demoRoutes(app) {
       seller: { name: 'Ana', channel: 'whatsapp' },
       contactLink: null,
       items: items.map((i) => ({ id: i.id, title_en: i.title_en, title_es: i.title_es, price_mxn: i.price_mxn, sold_elsewhere: false, photo: i.photos[0].url })),
-      subtotal, delivery: 0, total: subtotal,
+      subtotal, delivery: 0, deliveryPending: false, total: subtotal, pickupAddress: 'Calle Ejemplo 12, int. 3',
       released: [
         { method: 'spei', details: { clabe: '000000000000000000', holder: 'Ana (example)', bank: 'Example Bank' } },
         { method: 'cash', details: {} },

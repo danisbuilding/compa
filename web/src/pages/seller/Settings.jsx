@@ -26,8 +26,9 @@ export default function Settings() {
     slug: me.sale.slug,
     default_lang: me.sale.default_lang,
     pickup_area: me.sale.pickup_area,
+    pickup_address: me.sale.pickup_address || '',
     delivery_enabled: !!me.sale.delivery_enabled,
-    delivery_fee_mxn: me.sale.delivery_fee_mxn || '',
+    own_delivery_enabled: !!me.sale.own_delivery_enabled,
   });
   const [pay, setPay] = useState(me.payments);
   const [stripe, setStripe] = useState({ connected: s.stripe_connected, ready: s.stripe_ready });
@@ -61,7 +62,7 @@ export default function Settings() {
   };
   const saveSale = (e) => {
     e.preventDefault();
-    run('sale', () => api('/api/sale', { method: 'PUT', body: { ...sale, title_lang: lang, delivery_fee_mxn: Number(sale.delivery_fee_mxn) || 0 } }));
+    run('sale', () => api('/api/sale', { method: 'PUT', body: { ...sale, title_lang: lang } }));
   };
   const savePay = () => run('pay', async () => {
     const r = await api('/api/me/payments', { method: 'PUT', body: pay });
@@ -121,14 +122,18 @@ export default function Settings() {
           <Segmented label={t('settings.startLang')} value={sale.default_lang} onChange={(v) => setSale({ ...sale, default_lang: v })} options={[{ value: 'es', label: 'Español' }, { value: 'en', label: 'English' }]} />
           <span className="field-hint">{t('settings.startLangHint')}</span>
         </div>
-        <Field label={t('settings.pickupArea')}><input value={sale.pickup_area} onChange={(e) => setSale({ ...sale, pickup_area: e.target.value })} placeholder={t('settings.pickupPh')} maxLength={80} /></Field>
+        <Field label={t('settings.pickupArea')} hint={t('settings.pickupAreaHint')}><input value={sale.pickup_area} onChange={(e) => setSale({ ...sale, pickup_area: e.target.value })} placeholder={t('settings.pickupPh')} maxLength={80} /></Field>
+        <Field label={t('settings.pickupAddress')} hint={t('settings.pickupAddressHint')}><input value={sale.pickup_address} onChange={(e) => setSale({ ...sale, pickup_address: e.target.value })} autoComplete="street-address" maxLength={200} /></Field>
         <div className="row between line">
           <span>{t('settings.delivery')}</span>
           <Toggle checked={sale.delivery_enabled} onChange={(v) => setSale({ ...sale, delivery_enabled: v })} label={t('settings.delivery')} />
         </div>
-        {sale.delivery_enabled && (
-          <Field label={t('settings.fee')}><input inputMode="numeric" value={sale.delivery_fee_mxn} onChange={(e) => setSale({ ...sale, delivery_fee_mxn: e.target.value.replace(/\D/g, '') })} placeholder="250" /></Field>
-        )}
+        {sale.delivery_enabled && <p className="muted small">{t('settings.deliveryHint')}</p>}
+        <div className="row between line">
+          <span>{t('settings.ownDelivery')}</span>
+          <Toggle checked={sale.own_delivery_enabled} onChange={(v) => setSale({ ...sale, own_delivery_enabled: v })} label={t('settings.ownDelivery')} />
+        </div>
+        {sale.own_delivery_enabled && <p className="muted small">{t('settings.ownDeliveryHint')}</p>}
         <button className="btn" disabled={busy === 'sale'}>{t('save')}</button>
       </form>
 

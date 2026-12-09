@@ -340,6 +340,11 @@ select { width: auto; }
 }
 
 /* mouse and trackpad: show slim scrollbars and arrows on sideways rows */
+/* Request panel: what the buyer can see, one switch per item */
+.share-list { display: flex; flex-direction: column; }
+.share-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-right: 12px; }
+.fee-block .row input { flex: 1; min-width: 0; }
+
 @media (hover: hover) and (pointer: fine) {
   .rail-arrow { display: inline-flex; }
   .show-rail, .rail-row, .highlights { scrollbar-width: thin; scrollbar-color: var(--sand-line) transparent; }

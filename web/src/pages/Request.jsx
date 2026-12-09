@@ -28,11 +28,13 @@ export default function Request({ token }) {
   if (!d) return <Loading />;
   const inq = d.inquiry;
   const sellerName = d.seller.name || t('req.theSeller');
+  const how = inq.fulfilment === 'own' ? t('flow.own') : t('flow.pickup');
   const when = inq.fulfilment === 'delivery'
     ? `${t('flow.delivery')} · ${[inq.address?.street, inq.address?.colonia].filter(Boolean).join(', ')}`
     : inq.slot_date
-      ? `${t('flow.pickup')} · ${dateLabel(inq.slot_date, lang)} · ${t(`part.${inq.slot_part}.hours`)}`
-      : `${t('flow.pickup')} · ${inq.other_time}`;
+      ? `${how} · ${dateLabel(inq.slot_date, lang)} · ${t(`part.${inq.slot_part}.hours`)}`
+      : `${how} · ${inq.other_time}`;
+  const totalText = d.deliveryPending ? `${mxn(d.total)} MXN + ${t('flow.deliveryFee').toLowerCase()}` : `${mxn(d.total)} MXN`;
   const steps = [
     { label: t('req.sent'), done: true },
     { label: t('req.confirmed', { name: sellerName }), done: !!inq.confirmed_at },
@@ -73,7 +75,7 @@ export default function Request({ token }) {
           </span>
           <div>
             <h1 className="h1">{t('req.title', { name: sellerName })}</h1>
-            <p className="muted small">{d.items.length === 1 ? t('req.count1') : t('req.count', { n: d.items.length })} · {mxn(d.total)} MXN</p>
+            <p className="muted small">{d.items.length === 1 ? t('req.count1') : t('req.count', { n: d.items.length })} · {totalText}</p>
           </div>
         </div>
 
@@ -94,7 +96,7 @@ export default function Request({ token }) {
             <p className="muted small">{t('req.sharedHow', { name: sellerName })}</p>
             {d.released.map((r) => (
               <div key={r.method} className="pay-method">
-                <p className="strong">{t(`method.${r.method}`)}{USD.includes(r.method) && d.fx ? ` · ≈ ${usd(d.total * d.fx)}` : ''}</p>
+                <p className="strong">{t(`method.${r.method}`)}{USD.includes(r.method) && d.fx ? ` · ≈ ${usd(d.total * d.fx)}${d.deliveryPending ? ` + ${t('flow.deliveryFee').toLowerCase()}` : ''}` : ''}</p>
                 {r.method === 'card' ? (
                   d.cardAvailable ? (
                     <button className="btn wide" onClick={payCard} disabled={busy}><Icon name="card" size={18} />{t('req.payCard', { total: mxn(d.total) })}</button>
@@ -126,6 +128,16 @@ export default function Request({ token }) {
         )}
         {!inq.paid && d.released.length === 0 && <p className="note">{t('req.waiting', { name: sellerName })}</p>}
 
+        {d.pickupAddress && inq.status !== 'done' && (
+          <div className="pay-box">
+            <p className="muted small">{inq.fulfilment === 'own' ? t('req.addressOwn', { name: sellerName }) : t('req.address', { name: sellerName })}</p>
+            <div className="row between detail">
+              <span className="strong">{d.pickupAddress}</span>
+              <button className="btn small ghost" onClick={() => copy(d.pickupAddress)}><Icon name="copy" size={14} />{t('copy')}</button>
+            </div>
+          </div>
+        )}
+
         <ul className="list">
           {d.items.map((i) => (
             <li key={i.id} className="row between">
@@ -133,8 +145,10 @@ export default function Request({ token }) {
               <span>{mxn(i.price_mxn)}</span>
             </li>
           ))}
-          {d.delivery > 0 && <li className="row between"><span>{t('flow.deliveryFee')}</span><span>{mxn(d.delivery)}</span></li>}
-          <li className="row between total"><span>{t('flow.total')}</span><strong>{mxn(d.total)} MXN</strong></li>
+          {inq.fulfilment === 'delivery' && (
+            <li className="row between"><span>{t('flow.deliveryFee')}</span>{d.deliveryPending ? <span className="muted">{t('flow.feeLater', { name: sellerName })}</span> : <span>{mxn(d.delivery)}</span>}</li>
+          )}
+          <li className="row between total"><span>{t('flow.total')}</span><strong>{totalText}</strong></li>
         </ul>
 
         {d.contactLink && (

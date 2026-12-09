@@ -226,7 +226,6 @@ function InterestFlow({ d, slug, listed, sl, onClose }) {
   for (const s of d.slots) (byDate[s.date] ||= []).push(s.part);
   const dates = Object.keys(byDate).sort();
   const subtotal = listed.reduce((s, i) => s + i.price_mxn, 0);
-  const fee = f.fulfilment === 'delivery' ? d.sale.delivery_fee_mxn : 0;
   const steps = ['details', 'when', ...(d.methods.length ? ['pay'] : [])];
   const at = steps.indexOf(step);
 
@@ -239,7 +238,7 @@ function InterestFlow({ d, slug, listed, sl, onClose }) {
       return setStep('when');
     }
     if (step === 'when') {
-      if (f.fulfilment === 'pickup' && !(f.date && f.part) && !f.other_time.trim()) return setError(t('err.time_required'));
+      if (f.fulfilment !== 'delivery' && !(f.date && f.part) && !f.other_time.trim()) return setError(t('err.time_required'));
       if (f.fulfilment === 'delivery' && (!f.street.trim() || !f.colonia.trim())) return setError(t('err.address_required'));
       return d.methods.length ? setStep('pay') : submit();
     }
@@ -257,7 +256,7 @@ function InterestFlow({ d, slug, listed, sl, onClose }) {
       localStorage.setItem(BUYER_KEY, JSON.stringify({ name: f.name, phone: f.phone, email: f.email }));
     } catch {}
     try {
-      const usePart = f.fulfilment === 'pickup' && f.date && f.part && !f.other;
+      const usePart = f.fulfilment !== 'delivery' && f.date && f.part && !f.other;
       const r = await api(`/api/s/${slug}/inquiries`, {
         method: 'POST',
         body: {
@@ -346,16 +345,22 @@ function InterestFlow({ d, slug, listed, sl, onClose }) {
             {d.sale.delivery_enabled && (
               <button type="button" className="option" aria-pressed={f.fulfilment === 'delivery'} onClick={() => setF({ ...f, fulfilment: 'delivery' })}>
                 <strong>{t('flow.delivery')}</strong>
-                <span>{t('flow.deliveryHint', { fee: mxn(d.sale.delivery_fee_mxn) })}</span>
+                <span>{t('flow.deliveryHint', { name: d.seller.name || '' })}</span>
+              </button>
+            )}
+            {d.sale.own_delivery_enabled && (
+              <button type="button" className="option" aria-pressed={f.fulfilment === 'own'} onClick={() => setF({ ...f, fulfilment: 'own' })}>
+                <strong>{t('flow.own')}</strong>
+                <span>{d.sale.pickup_area ? t('flow.ownIn', { area: d.sale.pickup_area }) : t('flow.ownHint')}</span>
               </button>
             )}
           </div>
         </>
       )}
 
-      {step === 'when' && f.fulfilment === 'pickup' && (
+      {step === 'when' && f.fulfilment !== 'delivery' && (
         <>
-          <h2 className="h1">{t('flow.whenTitle')}</h2>
+          <h2 className="h1">{f.fulfilment === 'own' ? t('flow.whenOwnTitle') : t('flow.whenTitle')}</h2>
           {dates.length > 0 && !f.other && (
             <>
               <div className="days">
@@ -403,8 +408,7 @@ function InterestFlow({ d, slug, listed, sl, onClose }) {
           </div>
           <div className="sum">
             <div className="row between"><span>{t('flow.subtotal')}</span><span>{mxn(subtotal)}</span></div>
-            <div className="row between"><span>{t('flow.deliveryFee')}</span><span>{mxn(fee)}</span></div>
-            <div className="row between strong"><span>{t('flow.total')}</span><span className="amount">{mxn(subtotal + fee)} MXN{approx(subtotal + fee) && <span className="muted small">{approx(subtotal + fee)}</span>}</span></div>
+            <div className="row between"><span>{t('flow.deliveryFee')}</span><span className="muted">{t('flow.feeLater', { name: d.seller.name || '' })}</span></div>
           </div>
         </>
       )}
@@ -419,7 +423,7 @@ function InterestFlow({ d, slug, listed, sl, onClose }) {
                 <strong>{t(`method.${m}`)}</strong>
                 <span>
                   {m === 'cash' ? t('flow.cashHint') : m === 'card' ? t('flow.cardHint') : t('flow.laterHint')}
-                  {d.usdMethods.includes(m) && d.fx ? ` · ≈ ${usd((subtotal + fee) * d.fx)}` : ''}
+                  {d.usdMethods.includes(m) && d.fx ? ` · ≈ ${usd(subtotal * d.fx)}${f.fulfilment === 'delivery' ? ` + ${t('flow.deliveryFee').toLowerCase()}` : ''}` : ''}
                 </span>
               </button>
             ))}

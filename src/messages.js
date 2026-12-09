@@ -27,6 +27,9 @@ export function buyerMessage({ lang, buyerName, sellerName, items, fulfilment, s
   if (fulfilment === 'delivery') {
     const where = [address?.street, address?.colonia, address?.cp].filter(Boolean).join(', ');
     how = es ? `Me gustaría envío a ${where}.` : `I’d like delivery to ${where}.`;
+  } else if (fulfilment === 'own') {
+    const at = slotDate ? `${dateLabel(slotDate, es ? 'es' : 'en')} ${PART_LABEL[es ? 'es' : 'en'][slotPart] || ''}`.trim() : otherTime;
+    how = es ? `Yo me encargo del envío. Mi chofer podría pasar: ${at}.` : `I’ll arrange delivery. My driver could come by: ${at}.`;
   } else if (slotDate) {
     how = es
       ? `¿Puedo pasar por ellas el ${dateLabel(slotDate, 'es')} ${PART_LABEL.es[slotPart] || ''}?`

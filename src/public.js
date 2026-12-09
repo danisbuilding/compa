@@ -1,5 +1,5 @@
 // Public API: a sale page's data, buyer inquiries, the buyer's request page, Stripe checkout + webhook.
-import { randomId, now, str, err, cleanEmail, normalizePhone, parseJSON, METHODS, PARTS, LANGS, USD_METHODS, waLink, mailLink, todayCDMX, addMinutes, currencyFor } from './util.js';
+import { randomId, now, str, err, cleanEmail, normalizePhone, parseJSON, METHODS, PARTS, LANGS, USD_METHODS, waLink, mailLink, todayCDMX, addMinutes, currencyFor, fulfilmentOf } from './util.js';
 import { itemsWithPhotos, publicSeller, paymentMethods, inquiryItems, activeRelease } from './seller.js';
 import { currentSellerId } from './auth.js';
 import { mxnUsd, sendEmail, fxRates, CURRENCIES } from './services.js';
@@ -58,7 +58,7 @@ export function publicRoutes(app) {
     return c.json({
       sale: {
         slug: sale.slug, title_en: sale.title_en, title_es: sale.title_es, default_lang: sale.default_lang, status: sale.status,
-        delivery_enabled: !!sale.delivery_enabled, delivery_fee_mxn: sale.delivery_fee_mxn, pickup_area: sale.pickup_area,
+        delivery_enabled: !!sale.delivery_enabled, own_delivery_enabled: !!sale.own_delivery_enabled, pickup_area: sale.pickup_area,
       },
       seller: publicSeller(seller),
       items: items.map(({ hold_inquiry_id, other_auto, source_lang, sale_id, ...i }) => i),
@@ -97,7 +97,8 @@ export function publicRoutes(app) {
       .bind(sale.id, ...ids).all()).results.filter((i) => i.status !== 'sold');
     if (!items.length) return err(c, 'items_sold');
 
-    const fulfilment = b.fulfilment === 'delivery' && sale.delivery_enabled ? 'delivery' : 'pickup';
+    const kind = b.fulfilment === 'delivery' && sale.delivery_enabled ? 'delivery' : b.fulfilment === 'own' && sale.own_delivery_enabled ? 'own' : 'pickup';
+    const fulfilment = kind === 'delivery' ? 'delivery' : 'pickup';
     let slotDate = null, slotPart = null, otherTime = null, address = null;
     if (fulfilment === 'pickup') {
       if (b.slot_date && PARTS.includes(b.slot_part)) {
@@ -119,11 +120,11 @@ export function publicRoutes(app) {
     const id = randomId();
     const token = randomId(18);
     const requestUrl = `${c.env.APP_URL}/r/${token}`;
-    const message = buyerMessage({ lang, buyerName: name, sellerName: seller.name, items, fulfilment, slotDate, slotPart, otherTime, address, method, requestUrl });
+    const message = buyerMessage({ lang, buyerName: name, sellerName: seller.name, items, fulfilment: kind, slotDate, slotPart, otherTime, address, method, requestUrl });
     await c.env.DB.batch([
       c.env.DB.prepare(
-        'INSERT INTO inquiries (id, sale_id, token, buyer_name, buyer_phone, buyer_email, lang, fulfilment, slot_date, slot_window, other_time, address, preferred_method, message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-      ).bind(id, sale.id, token, name, phone, email, lang, fulfilment, slotDate, slotPart, otherTime, address ? JSON.stringify(address) : null, method, message),
+        'INSERT INTO inquiries (id, sale_id, token, buyer_name, buyer_phone, buyer_email, lang, fulfilment, own_delivery, slot_date, slot_window, other_time, address, preferred_method, message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(id, sale.id, token, name, phone, email, lang, fulfilment, kind === 'own' ? 1 : 0, slotDate, slotPart, otherTime, address ? JSON.stringify(address) : null, method, message),
       ...items.map((i) => c.env.DB.prepare('INSERT INTO inquiry_items (inquiry_id, item_id) VALUES (?, ?)').bind(id, i.id)),
     ]);
 
@@ -161,12 +162,16 @@ export function publicRoutes(app) {
     const released = release
       ? release.methods.filter((m) => pm[m]?.enabled).map((m) => ({ method: m, details: m === 'card' ? {} : pm[m].details }))
       : [];
+    const kind = fulfilmentOf(inq);
+    const pickupAddress = kind !== 'delivery' && release?.methods.includes('address') && sale.pickup_address ? sale.pickup_address : null;
     const open = items.filter((i) => i.status !== 'sold' || i.hold_inquiry_id === inq.id);
     const subtotal = items.reduce((s, i) => s + i.price_mxn, 0);
-    const delivery = inq.fulfilment === 'delivery' ? sale.delivery_fee_mxn : 0;
+    // Seller delivery is quoted per request; until then the buyer sees it as pending.
+    const deliveryPending = kind === 'delivery' && inq.delivery_fee_mxn == null;
+    const delivery = kind === 'delivery' ? inq.delivery_fee_mxn || 0 : 0;
     return c.json({
       inquiry: {
-        buyer_name: inq.buyer_name, lang: inq.lang, status: inq.status, fulfilment: inq.fulfilment, slot_date: inq.slot_date, slot_part: inq.slot_window,
+        buyer_name: inq.buyer_name, lang: inq.lang, status: inq.status, fulfilment: kind, slot_date: inq.slot_date, slot_part: inq.slot_window,
         other_time: inq.other_time, address: parseJSON(inq.address, null), preferred_method: inq.preferred_method, created_at: inq.created_at,
         confirmed_at: inq.confirmed_at, reported_paid_at: inq.buyer_reported_paid_at, paid: !!paidPayment || inq.status === 'paid' || inq.status === 'done',
       },
@@ -174,9 +179,10 @@ export function publicRoutes(app) {
       seller: publicSeller(seller),
       contactLink: sellerContactLink(seller, inq.lang === 'es' ? `Hola ${seller.name}, te escribo sobre mi pedido: ${c.env.APP_URL}/r/${inq.token}` : `Hi ${seller.name}, about my request: ${c.env.APP_URL}/r/${inq.token}`, inq.lang),
       items: items.map((i) => ({ id: i.id, title_en: i.title_en, title_es: i.title_es, price_mxn: i.price_mxn, sold_elsewhere: i.status === 'sold' && i.hold_inquiry_id !== inq.id, photo: firstPhoto[i.id] || null })),
-      subtotal, delivery, total: subtotal + delivery,
+      subtotal, delivery, deliveryPending, total: subtotal + delivery,
       released,
-      cardAvailable: released.some((r) => r.method === 'card') && !!seller.stripe_ready && open.length === items.length,
+      pickupAddress,
+      cardAvailable: released.some((r) => r.method === 'card') && !!seller.stripe_ready && open.length === items.length && !deliveryPending,
       fx,
     });
   });
@@ -198,21 +204,23 @@ export function publicRoutes(app) {
   app.post('/api/r/:token/checkout', async (c) => {
     const found = await byToken(c.env, c.req.param('token'));
     if (!found) return err(c, 'not_found', 404);
-    const { inq, sale, seller } = found;
+    const { inq, seller } = found;
     const release = await activeRelease(c.env, inq.id);
     if (!release?.methods.includes('card') || !seller.stripe_ready || !seller.stripe_account_id) return err(c, 'card_not_available', 403);
+    const fee = inq.fulfilment === 'delivery' ? inq.delivery_fee_mxn : 0;
+    if (fee == null) return err(c, 'card_not_available', 403);
     const items = await inquiryItems(c.env, inq.id);
     if (items.some((i) => i.status === 'sold' && i.hold_inquiry_id !== inq.id)) return err(c, 'items_sold', 409);
     try {
       const session = await createCheckout(c.env, {
         account: seller.stripe_account_id,
         items,
-        deliveryFee: inq.fulfilment === 'delivery' ? sale.delivery_fee_mxn : 0,
+        deliveryFee: fee,
         lang: inq.lang,
         token: inq.token,
         inquiryId: inq.id,
       });
-      const amount = items.reduce((s, i) => s + i.price_mxn, 0) + (inq.fulfilment === 'delivery' ? sale.delivery_fee_mxn : 0);
+      const amount = items.reduce((s, i) => s + i.price_mxn, 0) + fee;
       await c.env.DB.prepare("INSERT INTO payments (id, inquiry_id, method, amount_mxn, stripe_session_id, status) VALUES (?, ?, 'card', ?, ?, 'pending')")
         .bind(randomId(), inq.id, amount, session.id).run();
       return c.json({ url: session.url });

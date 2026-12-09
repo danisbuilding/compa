@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useI18n, pick } from '../../i18n.jsx';
-import { api, ago, copyText, errorText, Icon, Link, Loading, mxn, phoneLabel, Toast, useToast } from '../../lib.jsx';
+import { api, ago, copyText, errorText, Icon, Link, Loading, mxn, phoneLabel, Toast, Toggle, useToast } from '../../lib.jsx';
 import { useSeller } from './SellerApp.jsx';
 import { statusLabel, wantLine } from './Inquiries.jsx';
 
@@ -13,13 +13,14 @@ export default function BuyerPanel({ id }) {
   const [toast, setToast] = useToast();
   const [busy, setBusy] = useState(false);
   const [sendLink, setSendLink] = useState('');
+  const [fee, setFee] = useState('');
 
   const load = () =>
     api(`/api/inquiries/${id}`).then((r) => {
       setD(r);
       setNote(r.inquiry.seller_note || '');
-      const enabled = Object.entries(me.payments).filter(([, v]) => v.enabled).map(([k]) => k);
-      setPickM(r.release ? r.release.methods : enabled.filter((m) => m === r.inquiry.preferred_method || (m === 'card' && r.inquiry.fulfilment === 'delivery')).slice(0, 2));
+      setFee(r.inquiry.delivery_fee_mxn == null ? '' : String(r.inquiry.delivery_fee_mxn));
+      setPickM(r.release ? r.release.methods : []);
     });
   useEffect(() => {
     load();
@@ -28,7 +29,9 @@ export default function BuyerPanel({ id }) {
 
   const inq = d.inquiry;
   const enabled = Object.entries(me.payments).filter(([, v]) => v.enabled).map(([k]) => k);
-  const total = d.items.reduce((s, i) => s + i.price_mxn, 0) + (inq.fulfilment === 'delivery' ? me.sale.delivery_fee_mxn : 0);
+  const isDelivery = inq.fulfilment === 'delivery';
+  const total = d.items.reduce((s, i) => s + i.price_mxn, 0) + (isDelivery ? inq.delivery_fee_mxn || 0 : 0);
+  const shareable = [...enabled, ...(!isDelivery && me.sale.pickup_address ? ['address'] : [])];
   const buyerHi = inq.lang === 'es' ? `Hola ${inq.buyer_name}, soy ${me.seller.name}.` : `Hi ${inq.buyer_name}, it’s ${me.seller.name}.`;
 
   async function act(fn) {
@@ -42,12 +45,20 @@ export default function BuyerPanel({ id }) {
     setBusy(false);
   }
 
-  const release = () =>
+  // Each switch shows or hides one thing on the buyer's request page right away.
+  const share = (m, on) => {
+    const methods = on ? [...pickM.filter((x) => x !== m), m] : pickM.filter((x) => x !== m);
+    setPickM(methods);
     act(async () => {
-      const r = await api(`/api/inquiries/${id}/release`, { method: 'POST', body: { methods: pickM } });
-      setSendLink(r.link);
+      const r = await api(`/api/inquiries/${id}/release`, { method: 'POST', body: { methods } });
+      setSendLink(r.link || '');
     });
-  const revoke = () => act(() => api(`/api/inquiries/${id}/revoke`, { method: 'POST' }));
+  };
+  const saveFee = () =>
+    act(async () => {
+      await api(`/api/inquiries/${id}/delivery`, { method: 'PUT', body: { fee: fee === '' ? null : Number(fee) } });
+      setToast(t('saved'));
+    });
   const setStatus = (status) => act(() => api(`/api/inquiries/${id}/status`, { method: 'POST', body: { status } }));
   const hold = (item, on) => act(() => api(`/api/items/${item.id}/status`, { method: 'PUT', body: on ? { status: 'hold', hold_inquiry_id: id } : { status: 'available' } }));
   const saveNote = () => api(`/api/inquiries/${id}/note`, { method: 'PUT', body: { note } }).then(() => setToast(t('saved'))).catch(() => {});
@@ -75,12 +86,25 @@ export default function BuyerPanel({ id }) {
       </div>
 
       <div className="facts">
-        <div><span>{t('panel.wants')}</span><strong>{wantLine(t, lang, inq)}</strong>{inq.fulfilment === 'delivery' && <em>{[inq.address?.street, inq.address?.colonia, inq.address?.cp].filter(Boolean).join(', ')}</em>}</div>
+        <div><span>{t('panel.wants')}</span><strong>{wantLine(t, lang, inq)}</strong>{isDelivery && <em>{[inq.address?.street, inq.address?.colonia, inq.address?.cp].filter(Boolean).join(', ')}</em>}</div>
         <div><span>{t('panel.prefers')}</span><strong>{inq.preferred_method ? t(`method.${inq.preferred_method}`) : '—'}</strong></div>
       </div>
       {inq.buyer_reported_paid_at && <p className="note">{t('panel.saysPaid', { when: ago(inq.buyer_reported_paid_at, lang) })}</p>}
 
-      <h2 className="eyebrow">{t('panel.pieces')} · {mxn(total)}</h2>
+      {isDelivery && (
+        <div className="block fee-block">
+          <label className="field">
+            <span className="field-label">{t('panel.deliveryCost')}</span>
+            <div className="row gap-s">
+              <input inputMode="numeric" value={fee} onChange={(e) => setFee(e.target.value.replace(/\D/g, ''))} placeholder={t('panel.deliveryCostPh')} aria-label={t('panel.deliveryCost')} />
+              <button className="btn" disabled={busy || fee === String(inq.delivery_fee_mxn ?? '')} onClick={saveFee}>{t('save')}</button>
+            </div>
+            <span className="field-hint">{inq.delivery_fee_mxn == null ? t('panel.deliveryCostHint', { name: inq.buyer_name }) : t('panel.deliveryCostSet')}</span>
+          </label>
+        </div>
+      )}
+
+      <h2 className="eyebrow">{t('panel.pieces')} · {mxn(total)}{isDelivery && inq.delivery_fee_mxn == null ? ` + ${t('flow.deliveryFee').toLowerCase()}` : ''}</h2>
       <ul className="list">
         {d.items.map((i) => {
           const heldHere = i.status === 'hold' && i.hold_inquiry_id === id;
@@ -110,23 +134,21 @@ export default function BuyerPanel({ id }) {
         <p className="muted small">
           {d.release ? t('panel.releasedAt', { when: ago(d.release.released_at, lang) }) : t('panel.notReleased')}
         </p>
-        {enabled.length === 0 ? (
-          <p className="note">{t('panel.noMethods')} <Link to="/seller?tab=settings">{t('tab.settings')}</Link></p>
-        ) : (
-          <div className="chips">
-            {enabled.map((m) => (
-              <button key={m} type="button" className="chip-btn" aria-pressed={pickM.includes(m)} onClick={() => setPickM((xs) => (xs.includes(m) ? xs.filter((x) => x !== m) : [...xs, m]))}>
-                {t(`method.${m}`)}
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="row gap-s wrap">
-          <button className="btn" disabled={busy || !pickM.length} onClick={release}>
-            {d.release ? t('panel.updateRelease') : t('panel.release', { name: inq.buyer_name })}
-          </button>
-          {d.release && <button className="btn ghost" disabled={busy} onClick={revoke}>{t('panel.takeBack')}</button>}
+        {enabled.length === 0 && <p className="note">{t('panel.noMethods')} <Link to="/seller?tab=settings">{t('tab.settings')}</Link></p>}
+        <div className="share-list">
+          {shareable.map((m) => (
+            <div key={m} className="row between line">
+              <span className="share-label">
+                <span className={pickM.includes(m) ? 'strong' : ''}>{t(`method.${m}`)}</span>
+                {m === 'address' && <span className="muted small">{me.sale.pickup_address}</span>}
+              </span>
+              <Toggle checked={pickM.includes(m)} onChange={(v) => share(m, v)} label={t(`method.${m}`)} />
+            </div>
+          ))}
         </div>
+        {!isDelivery && !me.sale.pickup_address && (
+          <p className="muted small">{t('panel.addAddress')} <Link to="/seller?tab=settings">{t('tab.settings')}</Link></p>
+        )}
         {sendLink && (
           <a className="btn wide" href={sendLink} target="_blank" rel="noreferrer" onClick={() => setSendLink('')}>
             <Icon name={inq.buyer_phone ? 'chat' : 'mail'} size={16} />
@@ -140,7 +162,7 @@ export default function BuyerPanel({ id }) {
 
       <div className="grid2">
         <button className="btn ghost" disabled={busy || inq.status === 'paid'} onClick={() => setStatus('paid')}>{t('panel.markPaid')}</button>
-        <button className="btn ghost" disabled={busy || inq.status === 'done'} onClick={() => setStatus('done')}>{inq.fulfilment === 'delivery' ? t('panel.markDelivered') : t('panel.markPicked')}</button>
+        <button className="btn ghost" disabled={busy || inq.status === 'done'} onClick={() => setStatus('done')}>{isDelivery || inq.fulfilment === 'own' ? t('panel.markDelivered') : t('panel.markPicked')}</button>
       </div>
       {d.payments.length > 0 && (
         <p className="muted small">{d.payments.map((p) => `${t(`method.${p.method}`)} ${mxn(p.amount_mxn)} · ${t(`pay.${p.status}`)}`).join(' — ')}</p>
