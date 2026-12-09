@@ -282,7 +282,7 @@ S = {
  "theme.sand": ["Sand", "Arena"],
  "theme.autumn": ["Autumn", "Otoño"],
  "theme.twilight": ["Twilight", "Crepúsculo"],
- "theme.tulum": ["Tulum spa", "Spa Tulum"],
+ "theme.tulum": ["Cenote", "Cenote"],
  "theme.nordic": ["Nordic retreat", "Refugio nórdico"],
  "theme.plum": ["Plum", "Ciruela"],
  "theme.rosewood": ["Rosewood", "Palo de rosa"],
