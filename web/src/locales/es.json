@@ -434,6 +434,5 @@
  "sale.emptyPreview": "Aún no hay piezas. Agrega la primera desde Piezas.",
  "home.yours": "Tu catálogo",
  "editor.currency": "Moneda",
- "editor.currencySoon": "Por ahora, pesos. Pronto habrá más monedas.",
  "err.currency_unavailable": "Esa moneda aún no está disponible. Por ahora usa pesos."
 }

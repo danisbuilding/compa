@@ -289,7 +289,6 @@ S = {
  "sale.emptyPreview": ["No pieces yet. Add your first one from Pieces.", "Aún no hay piezas. Agrega la primera desde Piezas."],
  "home.yours": ["Your catalog", "Tu catálogo"],
  "editor.currency": ["Currency", "Moneda"],
- "editor.currencySoon": ["Pesos for now. More currencies are coming.", "Por ahora, pesos. Pronto habrá más monedas."],
  "err.currency_unavailable": ["That currency isn’t available yet. Use pesos for now.", "Esa moneda aún no está disponible. Por ahora usa pesos."],
 }
 here = os.path.dirname(os.path.abspath(__file__))

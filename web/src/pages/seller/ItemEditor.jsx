@@ -144,7 +144,7 @@ export default function ItemEditor({ id }) {
       <Field label={t('editor.title')}>
         <input required value={form.title} onChange={set('title')} maxLength={120} />
       </Field>
-      <Field label={t('editor.price')} hint={cur.on.length === 1 ? t('editor.currencySoon') : undefined}>
+      <Field label={t('editor.price')}>
         <div className="price-row">
           <input required inputMode="numeric" value={form.price} onChange={set('price')} placeholder="3,200" aria-label={t('editor.price')} />
           <select value={form.currency} onChange={set('currency')} aria-label={t('editor.currency')}>

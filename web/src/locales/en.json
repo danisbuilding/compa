@@ -434,6 +434,5 @@
  "sale.emptyPreview": "No pieces yet. Add your first one from Pieces.",
  "home.yours": "Your catalog",
  "editor.currency": "Currency",
- "editor.currencySoon": "Pesos for now. More currencies are coming.",
  "err.currency_unavailable": "That currency isn’t available yet. Use pesos for now."
 }
