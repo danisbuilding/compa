@@ -67,10 +67,10 @@ S = {
  "cat.furniture": ["Furniture", "Muebles"], "cat.lighting": ["Lighting", "Iluminación"], "cat.decor": ["Decor", "Decoración"],
  "cat.ceramics": ["Ceramics", "Cerámica"], "cat.kitchen": ["Kitchen", "Cocina"], "cat.textiles": ["Textiles", "Textiles"],
  "cat.art": ["Art", "Arte"], "cat.electronics": ["Electronics", "Electrónica"], "cat.clothing": ["Clothing", "Ropa"],
- "cat.plants": ["Plants", "Plantas"], "cat.books": ["Books", "Libros"], "cat.ride": ["Bikes & rides", "Bicis y más"],
+ "cat.plants": ["Plants", "Plantas"], "cat.books": ["Books", "Libros"], "cat.ride": ["Bikes & rides", "Bicis y más"], "cat.other": ["Other", "Otro"],
  "room.living": ["Living room", "Sala"], "room.dining": ["Dining", "Comedor"], "room.bedroom": ["Bedroom", "Recámara"],
  "room.kitchen": ["Kitchen", "Cocina"], "room.studio": ["Studio", "Estudio"], "room.bathroom": ["Bathroom", "Baño"],
- "room.outdoor": ["Outdoors", "Exterior"], "room.closet": ["Closet", "Clóset"],
+ "room.outdoor": ["Outdoors", "Exterior"], "room.closet": ["Closet", "Clóset"], "room.other": ["Other", "Otro"],
  # inquiries
  "inq.filter": ["Show", "Mostrar"], "inq.open": ["Open", "Abiertos"], "inq.paidDone": ["Paid", "Pagados"], "inq.all": ["All", "Todos"],
  "inq.emptyTitle": ["No one yet", "Nadie todavía"], "inq.emptyBody": ["Share your link. Requests show up here with name, number and pickup time.", "Comparte tu link. Aquí aparecen las solicitudes con nombre, número y horario."],

@@ -3,8 +3,8 @@ import { useI18n } from '../../i18n.jsx';
 import { api, errorText, Field, Icon, Link, Loading, navigate, Toggle } from '../../lib.jsx';
 import { framePhoto } from '../../photo.js';
 
-const ROOMS = ['living', 'dining', 'bedroom', 'kitchen', 'studio', 'bathroom', 'outdoor', 'closet'];
-const CATS = ['furniture', 'lighting', 'decor', 'ceramics', 'kitchen', 'textiles', 'art', 'electronics', 'clothing', 'plants', 'books', 'ride'];
+const ROOMS = ['living', 'dining', 'bedroom', 'kitchen', 'studio', 'bathroom', 'outdoor', 'closet', 'other'];
+const CATS = ['furniture', 'lighting', 'decor', 'ceramics', 'kitchen', 'textiles', 'art', 'electronics', 'clothing', 'plants', 'books', 'ride', 'other'];
 
 export default function ItemEditor({ id }) {
   const { t, lang } = useI18n();

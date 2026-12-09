@@ -82,9 +82,10 @@ export default function Sale({ slug }) {
 
   // Rails: by room, then the rest.
   const groups = {};
-  for (const it of d.items) (groups[it.room || '_'] ||= []).push(it);
+  // Pieces with no room or "Other" go in the last rail.
+  for (const it of d.items) (groups[it.room && it.room !== 'other' ? it.room : '_'] ||= []).push(it);
   const rails = Object.entries(groups).sort(([a], [b]) => (a === '_') - (b === '_'));
-  const cats = [...new Set(stories.map((i) => i.category).filter(Boolean))];
+  const cats = [...new Set(stories.map((i) => i.category).filter(Boolean))].sort((a, b) => (a === 'other') - (b === 'other'));
 
   return (
     <main className="sale">
