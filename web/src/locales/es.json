@@ -199,6 +199,7 @@
  "settings.link": "Link",
  "settings.startLang": "Tus compradores empiezan en",
  "settings.startLangHint": "Pueden cambiarlo cuando quieran.",
+ "settings.pickupPh": "p. ej. Centro",
  "settings.pickupArea": "Zona para recoger",
  "settings.delivery": "Ofrecer envío",
  "settings.fee": "Costo de envío (MXN)",

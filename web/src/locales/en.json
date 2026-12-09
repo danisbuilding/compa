@@ -199,6 +199,7 @@
  "settings.link": "Link",
  "settings.startLang": "Buyers start in",
  "settings.startLangHint": "They can switch any time.",
+ "settings.pickupPh": "e.g. Downtown",
  "settings.pickupArea": "Pickup area",
  "settings.delivery": "Offer delivery",
  "settings.fee": "Delivery fee (MXN)",

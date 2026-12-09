@@ -115,6 +115,7 @@ S = {
  "settings.saleTitleHint": ["Translated for buyers in the other language.", "Se traduce para quien lo vea en el otro idioma."],
  "settings.link": ["Link", "Link"], "settings.startLang": ["Buyers start in", "Tus compradores empiezan en"],
  "settings.startLangHint": ["They can switch any time.", "Pueden cambiarlo cuando quieran."],
+ "settings.pickupPh": ["e.g. Downtown", "p. ej. Centro"],
  "settings.pickupArea": ["Pickup area", "Zona para recoger"], "settings.delivery": ["Offer delivery", "Ofrecer envío"], "settings.fee": ["Delivery fee (MXN)", "Costo de envío (MXN)"],
  "settings.payments": ["Payment methods", "Métodos de pago"],
  "settings.paymentsHint": ["Buyers pick one for pickup or delivery. No one sees your details until you share them from a buyer’s page.", "Tus compradores eligen uno, para recoger o con envío. Nadie ve tus datos hasta que se los compartes desde su página."],

@@ -23,6 +23,10 @@ export default function SellerApp({ path }) {
     reload();
   }, []);
   useDefaultLang(me?.seller.ui_lang);
+  // A new seller stays on Settings until she leaves it herself, not the moment her name saves.
+  useEffect(() => {
+    if (me && !me.seller.name && path === '/seller' && !query.get('tab')) navigate('/seller?tab=settings', { replace: true });
+  }, [me]);
   if (!me) return <Loading />;
 
   const saveLang = (l) => api('/api/me', { method: 'PUT', body: { ui_lang: l } }).catch(() => {});

@@ -121,7 +121,7 @@ export default function Settings() {
           <Segmented label={t('settings.startLang')} value={sale.default_lang} onChange={(v) => setSale({ ...sale, default_lang: v })} options={[{ value: 'es', label: 'Español' }, { value: 'en', label: 'English' }]} />
           <span className="field-hint">{t('settings.startLangHint')}</span>
         </div>
-        <Field label={t('settings.pickupArea')}><input value={sale.pickup_area} onChange={(e) => setSale({ ...sale, pickup_area: e.target.value })} placeholder="Roma Norte" maxLength={80} /></Field>
+        <Field label={t('settings.pickupArea')}><input value={sale.pickup_area} onChange={(e) => setSale({ ...sale, pickup_area: e.target.value })} placeholder={t('settings.pickupPh')} maxLength={80} /></Field>
         <div className="row between line">
           <span>{t('settings.delivery')}</span>
           <Toggle checked={sale.delivery_enabled} onChange={(v) => setSale({ ...sale, delivery_enabled: v })} label={t('settings.delivery')} />
