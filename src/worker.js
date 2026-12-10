@@ -7,8 +7,18 @@ import { publicRoutes, salePreview } from './public.js';
 import { demoRoutes } from './demo.js';
 import { fmtMXN } from './util.js';
 import { purgeOldData } from './retention.js';
+import { GOSSIP_HOST, serveGossip, hitRoute, countRequest } from './gossip.js';
 
 const app = new Hono();
+
+// Gossip: the page beacon, and a daily count of API answers and 5xx errors.
+app.post('/api/hit', hitRoute);
+app.use('/api/*', async (c, next) => {
+  await next();
+  if (c.req.path === '/api/hit') return;
+  const work = countRequest(c.env, c.res.status).catch(() => {});
+  try { c.executionCtx.waitUntil(work); } catch { /* tests */ }
+});
 
 app.get('/api/health', async (c) => {
   const checks = { worker: true, db: false, photos: false };
@@ -98,6 +108,10 @@ const OLD_HOSTS = ['www.tamero.app', 'tamero.danisbuilding.cc', 'compa.danisbuil
 export default {
   fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // gossip.tamero.app is the owner's dashboard (src/gossip.js): Access + token check, nothing else.
+    if (url.hostname === GOSSIP_HOST) return serveGossip(request, env);
+    // Its page file must never be reachable from the app's own addresses.
+    if (url.pathname === '/gossip' || url.pathname.startsWith('/gossip/')) return new Response('Not found', { status: 404 });
     if (OLD_HOSTS.includes(url.hostname) && (request.method === 'GET' || request.method === 'HEAD')) {
       return Response.redirect(new URL(url.pathname + url.search, env.APP_URL).toString(), 301);
     }

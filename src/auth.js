@@ -4,6 +4,7 @@ import { randomId, sha256, addMinutes, addDays, now, cleanEmail, slugify, LANGS,
 import { sendEmail } from './services.js';
 import { loginEmail } from './messages.js';
 import { ipHash, signInBlocked } from './limits.js';
+import { logActivity } from './gossip.js';
 
 const COOKIE = 'compa_s';
 
@@ -41,7 +42,8 @@ export function authRoutes(app) {
     if (!row || row.expires_at < now()) return c.redirect('/seller/login?expired=1');
     await c.env.DB.prepare('DELETE FROM login_tokens WHERE token_hash = ?').bind(hash).run();
 
-    const sellerId = await findOrCreateSeller(c.env, row.email, lang);
+    const { id: sellerId, created } = await findOrCreateSeller(c.env, row.email, lang);
+    if (created) logActivity(c, 'seller_new', { sellerId });
     const session = randomId(32);
     await c.env.DB.prepare('INSERT INTO sessions (token_hash, seller_id, expires_at) VALUES (?, ?, ?)')
       .bind(await sha256(session), sellerId, addDays(60)).run();
@@ -59,7 +61,7 @@ export function authRoutes(app) {
 
 async function findOrCreateSeller(env, email, lang) {
   const existing = await env.DB.prepare('SELECT id FROM sellers WHERE login_email = ?').bind(email).first();
-  if (existing) return existing.id;
+  if (existing) return { id: existing.id, created: false };
   const id = randomId();
   const base = slugify(email.split('@')[0]) || 'venta';
   const slug = `${base}-${randomId(3).toLowerCase().replace(/[^a-z0-9]/g, 'x')}`;
@@ -70,7 +72,7 @@ async function findOrCreateSeller(env, email, lang) {
     ...METHODS.map((m) => env.DB.prepare('INSERT INTO payment_methods (seller_id, method, enabled) VALUES (?, ?, 0)').bind(id, m)),
   ];
   await env.DB.batch(stmts);
-  return id;
+  return { id, created: true };
 }
 
 // Middleware: attaches the signed-in seller and their sale, or answers 401.

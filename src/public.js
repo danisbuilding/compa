@@ -2,6 +2,7 @@
 import { randomId, now, str, err, cleanEmail, normalizePhone, parseJSON, METHODS, PARTS, LANGS, USD_METHODS, waLink, mailLink, todayCDMX, addMinutes, currencyFor, fulfilmentOf } from './util.js';
 import { itemsWithPhotos, publicSeller, paymentMethods, inquiryItems, activeRelease } from './seller.js';
 import { currentSellerId } from './auth.js';
+import { logActivity } from './gossip.js';
 import { mxnUsd, sendEmail, fxRates, CURRENCIES } from './services.js';
 import { buyerMessage, newInquiryEmail, paidReportEmail, buyerDeletedEmail } from './messages.js';
 import { ipHash, requestBlocked, alertAllowed } from './limits.js';
@@ -135,6 +136,7 @@ export function publicRoutes(app) {
       const mail = newInquiryEmail({ lang: seller.ui_lang, buyerName: name, items, panelUrl: `${c.env.APP_URL}/seller/inquiries/${id}` });
       c.executionCtx.waitUntil(sendEmail(c.env, { to: seller.contact_email || seller.login_email, ...mail }));
     }
+    logActivity(c, 'inquiry_sent', { sellerId: seller.id, ref: id, detail: kind, n: items.length });
     return c.json({ ok: true, token, requestUrl, contactLink: sellerContactLink(seller, message, lang), channel: seller.primary_channel });
   });
 
@@ -196,6 +198,7 @@ export function publicRoutes(app) {
     const { inq, seller } = found;
     if (!inq.buyer_reported_paid_at) {
       await c.env.DB.prepare('UPDATE inquiries SET buyer_reported_paid_at = ? WHERE id = ?').bind(now(), inq.id).run();
+      logActivity(c, 'buyer_said_paid', { sellerId: seller.id, ref: inq.id });
       if (seller.notify_email) {
         const mail = paidReportEmail({ lang: seller.ui_lang, buyerName: inq.buyer_name, panelUrl: `${c.env.APP_URL}/seller/inquiries/${inq.id}` });
         c.executionCtx.waitUntil(sendEmail(c.env, { to: seller.contact_email || seller.login_email, ...mail }));
@@ -214,6 +217,7 @@ export function publicRoutes(app) {
       c.env.DB.prepare("UPDATE items SET hold_inquiry_id = NULL WHERE hold_inquiry_id = ?").bind(inq.id),
       c.env.DB.prepare('DELETE FROM inquiries WHERE id = ?').bind(inq.id),
     ]);
+    logActivity(c, 'buyer_deleted', { sellerId: seller.id });
     if (seller.notify_email && (seller.contact_email || seller.login_email)) {
       const mail = buyerDeletedEmail({ lang: seller.ui_lang, buyerName: inq.buyer_name });
       c.executionCtx.waitUntil(sendEmail(c.env, { to: seller.contact_email || seller.login_email, ...mail }));
@@ -258,6 +262,9 @@ export function publicRoutes(app) {
     const session = event.data.object;
     const pay = await c.env.DB.prepare('SELECT * FROM payments WHERE stripe_session_id = ?').bind(session.id).first();
     if (!pay || pay.status === 'paid') return c.json({ ok: true });
+    const paidFor = await c.env.DB.prepare(
+      "SELECT sales.seller_id AS seller_id, (SELECT count(*) FROM items WHERE status != 'sold' AND id IN (SELECT item_id FROM inquiry_items WHERE inquiry_id = ?1)) AS unsold FROM inquiries JOIN sales ON sales.id = inquiries.sale_id WHERE inquiries.id = ?1"
+    ).bind(pay.inquiry_id).first();
     await c.env.DB.batch([
       c.env.DB.prepare("UPDATE payments SET status = 'paid' WHERE id = ?").bind(pay.id),
       c.env.DB.prepare("UPDATE inquiries SET status = 'paid' WHERE id = ?").bind(pay.inquiry_id),
@@ -271,6 +278,8 @@ export function publicRoutes(app) {
       await expireCheckout(c.env, event.account, o.stripe_session_id);
       await c.env.DB.prepare("UPDATE payments SET status = 'expired' WHERE id = ?").bind(o.id).run();
     }
+    logActivity(c, 'card_paid', { sellerId: paidFor?.seller_id, ref: pay.inquiry_id });
+    if (paidFor?.unsold) logActivity(c, 'pieces_sold', { sellerId: paidFor.seller_id, ref: pay.inquiry_id, detail: 'card', n: paidFor.unsold });
     return c.json({ ok: true });
   });
 }

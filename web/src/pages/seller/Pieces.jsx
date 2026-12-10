@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useI18n, pick } from '../../i18n.jsx';
 import { api, copyText, errorText, Icon, Link, Loading, mxn, Segmented, Toast, useToast } from '../../lib.jsx';
 import { useSeller } from './SellerApp.jsx';
+import { track } from '../../gossip.js';
 
 export default function Pieces() {
   const { t, lang } = useI18n();
@@ -54,11 +55,11 @@ export default function Pieces() {
         <p className="muted small break">{me.saleUrl}</p>
         {me.sale.status !== 'live' && <p className="note">{t('pieces.draftNote')}</p>}
         <div className="row gap-s wrap">
-          <a className="btn small" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noreferrer">
+          <a className="btn small" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noreferrer" onClick={() => track('link_shared', 'whatsapp')}>
             <Icon name="chat" size={16} />
             {t('pieces.shareWa')}
           </a>
-          <button className="btn small ghost" onClick={async () => setToast((await copyText(me.saleUrl)) ? t('copied') : me.saleUrl)}>
+          <button className="btn small ghost" onClick={async () => { track('link_shared', 'copy'); setToast((await copyText(me.saleUrl)) ? t('copied') : me.saleUrl); }}>
             <Icon name="copy" size={16} />
             {t('pieces.copyLink')}
           </button>

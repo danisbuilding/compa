@@ -87,6 +87,7 @@ See `migrations/0001_init.sql` (already applied to the remote D1 `compa`).
 5. [x] Availability; interest flow; inquiries; buyer panel; request page
 6. [x] Payments: manual methods + release; Stripe Connect onboarding, Checkout, webhook (code done; live once the Stripe secrets are set)
 7. [ ] Aviso de privacidad (done, /privacidad), honeypot + rate limit on the inquiry form (done; Turnstile later), bilingual QA on a phone
+8. [x] Gossip for Tamero (Dec 10 2026): owner's analytics at gossip.tamero.app behind Cloudflare Access; beacon `/api/hit`, `logActivity` in the write handlers, `gossip_*` tables (migration 0008), `src/gossip.js`, `web/src/gossip.js`, `web/public/gossip/index.html`, `tests/gossip.test.mjs`. Counts never hold names, contacts, addresses, titles, paths or request tokens. Gossip Center reads the same tables through its `TAMERO_DB` binding.
 
 ## Open items
 

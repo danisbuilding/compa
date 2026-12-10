@@ -34,3 +34,10 @@ All interface text lives in `scripts/locales.py` (English + Spanish side by side
 ## Local dev without Cloudflare credentials
 
 Workers AI needs a remote session, so for offline work copy `wrangler.jsonc` to `wrangler.local.jsonc` without the `ai` and `routes` blocks, put `DEV_SHOW_LINKS=true` and `APP_URL=http://localhost:8787` in `.dev.vars`, and run `npx wrangler dev -c wrangler.local.jsonc`. Sign-in links then show on screen instead of being emailed, and translation falls back to the original text.
+
+## Gossip
+
+Owner's analytics at https://gossip.tamero.app (Cloudflare Access, DP only). Code: `src/gossip.js` (gate, beacon, figures),
+`web/src/gossip.js` (page beacon), `web/public/gossip/index.html` (the dashboard), tables `gossip_*` from `migrations/0008_gossip.sql`.
+The owner's browsers turn counting off with the dashboard's "Include this browser" switch (cookie `compa_uncounted` on tamero.app).
+Tests: `node --test tests/gossip.test.mjs`.

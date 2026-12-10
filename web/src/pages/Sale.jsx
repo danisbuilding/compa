@@ -4,6 +4,7 @@ import { useTheme } from '../themes.js';
 import { api, dateLabel, errorText, Field, Icon, LangSwitch, Loading, mxn, Sheet, usd, Brand } from '../lib.jsx';
 import { Footer } from './Home.jsx';
 import { useMoney } from '../money.jsx';
+import { track } from '../gossip.js';
 
 const catLabel = (t, c) => (c && t(`cat.${c}`) !== `cat.${c}` ? t(`cat.${c}`) : c);
 const roomLabel = (t, r) => (r && t(`room.${r}`) !== `room.${r}` ? t(`room.${r}`) : r);
@@ -20,8 +21,14 @@ function useShortlist(slug) {
   useEffect(() => {
     try { localStorage.setItem(key, JSON.stringify(ids)); } catch {}
   }, [ids]);
-  const toggle = (id) => setIds((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]));
-  const add = (id) => setIds((xs) => (xs.includes(id) ? xs : [...xs, id]));
+  const toggle = (id) => {
+    if (!ids.includes(id)) track('shortlist_added');
+    setIds((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]));
+  };
+  const add = (id) => {
+    if (!ids.includes(id)) track('shortlist_added');
+    setIds((xs) => (xs.includes(id) ? xs : [...xs, id]));
+  };
   return { ids, toggle, add, clear: () => setIds([]), remove: (id) => setIds((xs) => xs.filter((x) => x !== id)) };
 }
 
@@ -74,6 +81,7 @@ export default function Sale({ slug }) {
     setExpanded(false);
   };
   const openItem = (id) => {
+    track('piece_opened');
     const i = stories.findIndex((x) => x.id === id);
     if (i >= 0) {
       setIdx(i);
@@ -148,7 +156,7 @@ export default function Sale({ slug }) {
               <p className={`story-desc ${expanded ? 'open' : ''}`} onClick={() => setExpanded(!expanded)}>{pick(item, 'desc', lang)}</p>
             )}
             <div className="row gap-s">
-              <button className="btn grow" onClick={() => { sl.add(item.id); setSheet(true); }}>{t('sale.interested')}</button>
+              <button className="btn grow" onClick={() => { sl.add(item.id); track('interest_opened'); setSheet(true); }}>{t('sale.interested')}</button>
               <button className={`round ${sl.ids.includes(item.id) ? 'on' : ''}`} aria-pressed={sl.ids.includes(item.id)} aria-label={t('sale.save')} onClick={() => sl.toggle(item.id)}>
                 <Icon name="heart" size={20} fill={sl.ids.includes(item.id) ? 'currentColor' : 'none'} />
               </button>
@@ -198,7 +206,7 @@ export default function Sale({ slug }) {
       </section>
 
       {listed.length > 0 && !sheet && (
-        <button className="pill-bar" onClick={() => setSheet(true)}>
+        <button className="pill-bar" onClick={() => { track('interest_opened'); setSheet(true); }}>
           <span>{t('sale.shortlistN', { n: listed.length })}</span>
           <strong>{local(total)}</strong>
           <span className="row">{t('sale.review')}<Icon name="next" size={14} /></span>

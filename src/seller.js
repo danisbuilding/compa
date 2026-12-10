@@ -5,6 +5,7 @@ import { randomId, now, str, int, err, cleanEmail, normalizePhone, slugify, pars
 import { translate } from './services.js';
 import { releaseMessage } from './messages.js';
 import { createAccount, onboardingLink, getAccount, STRIPE_COUNTRIES } from './stripe.js';
+import { logActivity } from './gossip.js';
 import { sealDetails, openDetails, isEncrypted, canEncrypt, SECRET_FIELDS, mask, isMasked } from './crypto.js';
 
 export const photoUrl = (key) => `/p/${key}`;
@@ -156,6 +157,7 @@ export function sellerRoutes(app) {
     const closedAt = status === 'closed' ? sale.closed_at || now() : null;
     await c.env.DB.prepare('UPDATE sales SET slug = ?, title_en = ?, title_es = ?, title_auto = ?, default_lang = ?, status = ?, delivery_enabled = ?, own_delivery_enabled = ?, pickup_area = ?, pickup_address = ?, theme = ?, closed_at = ? WHERE id = ?')
       .bind(slug, titleEn, titleEs, auto, lang, status, delivery, own, area, address, theme, closedAt, sale.id).run();
+    if (status !== sale.status && (status === 'live' || status === 'closed')) logActivity(c, `sale_${status}`, { sellerId: sale.seller_id, ref: sale.id });
     return c.json({ ok: true, slug, title_en: titleEn, title_es: titleEs });
   });
 
@@ -226,6 +228,7 @@ export function sellerRoutes(app) {
     const sort = (await c.env.DB.prepare('SELECT coalesce(max(sort), 0) + 1 AS s FROM items WHERE sale_id = ?').bind(sale.id).first()).s;
     await c.env.DB.prepare('INSERT INTO items (id, sale_id, title_en, title_es, desc_en, desc_es, price_mxn, price_currency, category, room, source_lang, other_auto, sort) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(id, sale.id, f.title_en, f.title_es, f.desc_en, f.desc_es, price, currency, category, room, src, auto, sort).run();
+    logActivity(c, 'piece_listed', { sellerId: sale.seller_id, ref: id, detail: room || category });
     return c.json({ ok: true, id, ...f });
   }
 
@@ -255,6 +258,9 @@ export function sellerRoutes(app) {
     if (!['available', 'hold', 'sold'].includes(b.status)) return err(c, 'invalid_status');
     const holdFor = b.status === 'hold' ? str(b.hold_inquiry_id, 40) || null : null;
     await c.env.DB.prepare('UPDATE items SET status = ?, hold_inquiry_id = ? WHERE id = ?').bind(b.status, holdFor, item.id).run();
+    if (b.status !== item.status && b.status !== 'available') {
+      logActivity(c, b.status === 'sold' ? 'pieces_sold' : 'piece_held', { sellerId: c.get('sale').seller_id, ref: item.id, detail: 'by hand' });
+    }
     return c.json({ ok: true });
   });
 
@@ -389,6 +395,7 @@ export function sellerRoutes(app) {
       c.env.DB.prepare('INSERT INTO releases (id, inquiry_id, methods) VALUES (?, ?, ?)').bind(randomId(), inq.id, JSON.stringify(methods)),
       c.env.DB.prepare("UPDATE inquiries SET status = CASE WHEN status = 'new' THEN 'released' ELSE status END, confirmed_at = coalesce(confirmed_at, ?) WHERE id = ?").bind(now(), inq.id),
     ]);
+    logActivity(c, 'details_released', { sellerId: seller.id, ref: inq.id, detail: methods.join('+') });
     const requestUrl = `${c.env.APP_URL}/r/${inq.token}`;
     const text = releaseMessage({ lang: inq.lang, buyerName: inq.buyer_name, sellerName: seller.name || '', requestUrl });
     const link = inq.buyer_phone ? waLink(inq.buyer_phone, text) : mailLink(inq.buyer_email, inq.lang === 'es' ? 'Tu pedido en Tamero' : 'Your Tamero request', text);
@@ -426,7 +433,16 @@ export function sellerRoutes(app) {
     if (b.status === 'cancelled') {
       stmts.push(c.env.DB.prepare("UPDATE items SET status = 'available', hold_inquiry_id = NULL WHERE hold_inquiry_id = ? AND status = 'hold'").bind(inq.id));
     }
+    const unsold = b.status === 'paid' || b.status === 'done'
+      ? ((await c.env.DB.prepare("SELECT count(*) AS n FROM items WHERE status != 'sold' AND id IN (SELECT item_id FROM inquiry_items WHERE inquiry_id = ?)").bind(inq.id).first())?.n || 0)
+      : 0;
     await c.env.DB.batch(stmts);
+    if (b.status !== inq.status) {
+      const sellerId = c.get('seller').id;
+      const kind = { paid: 'paid_marked', done: 'inquiry_done', cancelled: 'inquiry_cancelled' }[b.status];
+      if (kind) logActivity(c, kind, { sellerId, ref: inq.id });
+      if (unsold) logActivity(c, 'pieces_sold', { sellerId, ref: inq.id, detail: 'request', n: unsold });
+    }
     return c.json({ ok: true });
   });
 
@@ -458,7 +474,9 @@ export function sellerRoutes(app) {
       c.env.DB.prepare('DELETE FROM login_tokens WHERE email = ?').bind(s.login_email),
       c.env.DB.prepare('DELETE FROM sessions WHERE seller_id = ?').bind(s.id),
       c.env.DB.prepare('DELETE FROM sellers WHERE id = ?').bind(s.id), // cascades to sales, pieces, photos, requests, payment details
+      c.env.DB.prepare('UPDATE gossip_activity SET seller_id = NULL WHERE seller_id = ?').bind(s.id), // counts stay, the link to her goes
     ]);
+    logActivity(c, 'seller_deleted');
     deleteCookie(c, 'compa_s', { path: '/' });
     return c.json({ ok: true, sale: sale?.slug });
   });

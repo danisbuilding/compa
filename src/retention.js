@@ -15,6 +15,8 @@ export async function purgeOldData(env) {
     env.DB.prepare('DELETE FROM login_tokens WHERE created_at < ?').bind(addDays(-2)),
     env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(addDays(0)),
     env.DB.prepare('DELETE FROM fx WHERE date < ?').bind(addDays(-30).slice(0, 10)),
+    // Gossip's per-visitor rows go after 25 months; its day totals and activity counts stay.
+    env.DB.prepare('DELETE FROM gossip_visitor_days WHERE day < ?').bind(addDays(-760).slice(0, 10)),
   ]);
   const summary = { requests: results[1].meta.changes, signInLinks: results[2].meta.changes, sessions: results[3].meta.changes, sealed: await sealPlainDetails(env) };
   console.log('retention', JSON.stringify(summary));

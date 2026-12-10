@@ -1,7 +1,9 @@
 import { createRoot } from 'react-dom/client';
 import { LangProvider } from './i18n.jsx';
 import { MoneyProvider } from './money.jsx';
+import { useEffect } from 'react';
 import { useLocation } from './lib.jsx';
+import { countView, watchVitals } from './gossip.js';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import SellerApp from './pages/seller/SellerApp.jsx';
@@ -13,6 +15,7 @@ import './styles.css';
 
 function App() {
   const { path } = useLocation();
+  useEffect(() => countView(path), [path]);
   let m;
   if (path === '/seller/login') return <Login />;
   if (path === '/seller/print') return <Print />;
@@ -24,6 +27,7 @@ function App() {
   return <Home />;
 }
 
+watchVitals();
 createRoot(document.getElementById('root')).render(
   <LangProvider>
     <MoneyProvider>

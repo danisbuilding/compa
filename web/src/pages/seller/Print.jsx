@@ -6,6 +6,7 @@ import { useI18n, pick } from '../../i18n.jsx';
 import { api, Icon, Link, Loading, navigate, Seal } from '../../lib.jsx';
 import { money } from '../../money.jsx';
 import { useTheme } from '../../themes.js';
+import { track } from '../../gossip.js';
 
 function qrSvg(text) {
   const q = qrcode(0, 'M');
@@ -33,6 +34,7 @@ export default function Print() {
   // Open the print screen once every photo has loaded.
   useEffect(() => {
     if (!me || !items || !items.length) return;
+    track('pdf_downloaded');
     const imgs = [...document.querySelectorAll('.lb img')];
     Promise.all(imgs.map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; }))))
       .then(() => setTimeout(() => window.print(), 300));

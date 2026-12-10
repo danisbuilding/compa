@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gossip | Tamero</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Gossip for Tamero, direction A "Atelier" (mocks: claude.ai/artifact/VHYFFiBmgZAijzmndR2b71).
+   One colour per metric: ink = visitors, bronze = sellers, umber = pieces, sage = inquiries; red only past a threshold. */
+:root{--ink:#3A342D;--bronze:#6B5236;--umber:#7A6244;--sage:#4E6148;--sand:#B49C76;--sand-line:#CDBB98;--muted:#7A7166;--line:#E8E3DA;--line-2:#F0ECE6;--pale:#F3EFE8;--pale-b:#E3D9C8;--sage-pale:#EBF0E8;--sage-b:#D4DECF;--red:#A33A26;--serif:Fraunces,Georgia,serif;--sans:'DM Sans',system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:var(--sans);font-size:16px;-webkit-font-smoothing:antialiased}
+.n{font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer}
+header{background:var(--ink);color:#F5F0E8;padding:22px 48px 0}
+.wrap{max-width:1184px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+h1{margin:0;font:500 26px/1.2 var(--serif);letter-spacing:-.02em}
+h1 span{font:400 26px var(--sans);color:var(--sand-line)}
+.range{display:flex;border:1px solid #7A6E60;border-radius:10px;overflow:hidden;font-size:14px}
+.range button{background:none;border:0;color:#E8E3DA;padding:8px 14px;min-height:40px}
+.range button[aria-pressed=true]{background:#F5F0E8;color:var(--ink);font-weight:700}
+nav{margin-top:18px;display:flex;gap:4px;font-size:15px;overflow-x:auto;scrollbar-width:none}
+nav button{background:none;border:0;color:#E8E3DA;padding:10px 18px;border-radius:12px 12px 0 0;white-space:nowrap;min-height:44px}
+nav button[aria-selected=true]{background:#fff;color:var(--ink);font-weight:700}
+.badge{font-size:12px;background:rgba(255,255,255,.16);border-radius:8px;padding:1px 6px;margin-left:4px}
+nav button[aria-selected=true] .badge{background:var(--pale)}
+main{padding:28px 48px 40px;display:flex;flex-direction:column;gap:28px}
+section{display:flex;flex-direction:column;gap:14px}
+.label{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tiles.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{border-radius:16px;padding:20px;color:#FBF7F0}
+.tile .t{font-size:13px;font-weight:700}
+.tile .v{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tile .big{font:500 52px/1.1 var(--serif);letter-spacing:-.03em}
+.tile .chip{font-size:13px;background:rgba(255,255,255,.16);border-radius:8px;padding:2px 7px}
+.tile .sub{font-size:12px;opacity:.8}
+.pale{border-radius:16px;padding:16px;border:1px solid var(--pale-b);background:var(--pale)}
+.pale.g{background:var(--sage-pale);border-color:var(--sage-b);color:#33432F}
+.pale .t{font-size:13px;font-weight:700}
+.pale .big{font:500 34px/1.2 var(--serif)}
+.pale .chip{font-size:13px;background:#fff;border-radius:8px;padding:2px 7px}
+.row{display:flex;flex-wrap:wrap;gap:14px}
+.card{flex:1 1 300px;border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h3{margin:0;font-size:16px}
+.card.dark{background:var(--ink);color:#F5F0E8;border-color:var(--ink)}
+.card.dark .label{color:var(--sand-line)}
+.f{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.f th,.f td{padding:7px 0;border-bottom:1px solid var(--line-2);text-align:left;font-weight:400}
+.f thead th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.f tbody tr:last-child th,.f tbody tr:last-child td{border-bottom:0}
+.f .r{text-align:right;padding-left:10px}
+.f .m{color:var(--muted)}
+.bar{height:14px;border-radius:4px;min-width:2px}
+.line{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.warn{color:var(--red)}
+.sp .bars{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:6px;background:var(--line-2)}
+.log div{display:flex;gap:12px;font-size:14px}
+.log .tm{color:var(--sand-line);flex:0 0 auto;min-width:44px}
+.card:not(.dark) .log .tm{color:var(--muted)}
+.dates{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.empty{color:var(--muted);font-size:14px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--ink);background:none;border:0;padding:0}
+.sw .track{width:38px;height:22px;border-radius:11px;background:var(--line);position:relative;transition:background .15s}
+.sw .track::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true] .track{background:var(--bronze)}
+.sw[aria-checked=true] .track::after{left:19px}
+.err{background:#FBEDEA;color:var(--red);border-radius:12px;padding:12px 16px;font-size:14px}
+@media (max-width:600px){
+  header{padding:18px 14px 0}
+  h1,h1 span{font-size:22px}
+  .range button{padding:7px 9px}
+  nav{margin-top:14px}
+  nav button{padding:10px 13px}
+  main{padding:20px 14px 28px;gap:22px}
+  .tiles,.tiles.five,.tiles.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tile{padding:14px}
+  .tile .big{font-size:34px}
+  .pale{padding:12px}
+  .pale .big{font-size:28px}
+  .card{padding:14px}
+  #foot{padding:0 14px 24px!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#CDBB98" stroke-width="3"/><circle cx="50" cy="50" r="39" fill="none" stroke="#CDBB98" stroke-width="1.2"/><text x="50" y="66" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="48" fill="#F5F0E8">T</text></svg>
+      <h1>Gossip <span>| Tamero</span></h1>
+    </div>
+    <div class="range" role="group" aria-label="Range" id="range"></div>
+  </div>
+  <nav class="wrap" role="tablist" id="tabs"></nav>
+</header>
+<main class="wrap" id="main"><p class="empty">Loading…</p></main>
+<div class="wrap" style="padding:0 48px 32px" id="foot"></div>
+
+<script>
+(() => {
+  const RANGES = [["24h", "24h"], ["7d", "7d"], ["30d", "30d"], ["all", "All"]];
+  const TABS = ["Overview", "Reach", "Sellers", "Buyers", "Speed", "Log"];
+  const C = { ink: "#3A342D", bronze: "#6B5236", umber: "#7A6244", sage: "#4E6148", sand: "#B49C76", sandLine: "#CDBB98", red: "#A33A26" };
+  const store = { get: (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  let range = store.get("gossip.range", "7d");
+  let tab = store.get("gossip.tab", "Overview");
+  if (!TABS.includes(tab)) tab = "Overview";
+  let data = null, error = null;
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const num = (x) => (x == null ? "" : Number(x).toLocaleString("en-US"));
+  const pct = (x) => (x == null ? null : (x >= 0.1 || x === 0 ? Math.round(x * 100) : Math.round(x * 1000) / 10) + "%");
+  const tz = { timeZone: "America/Mexico_City" };
+  const hm = (iso) => new Date(iso).toLocaleTimeString("en-GB", { ...tz, hour: "2-digit", minute: "2-digit" });
+  const dayLabel = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const stamp = (iso) => {
+    const d = new Date(iso);
+    const today = new Date().toLocaleDateString("en-CA", tz) === d.toLocaleDateString("en-CA", tz);
+    return today ? hm(iso) : d.toLocaleDateString("en-US", { ...tz, month: "short", day: "numeric" }) + " " + hm(iso);
+  };
+
+  /* ---- pieces ---- */
+  const chip = (s) => (s == null ? "" : `<span class="chip n">${esc(s)}</span>`);
+  const tile = (bg, label, value, chipText, sub) =>
+    `<div class="tile" style="background:${bg}"><div class="t">${esc(label)}</div><div class="v"><span class="big n">${num(value)}</span>${chip(chipText)}</div>${sub ? `<div class="sub n">${esc(sub)}</div>` : ""}</div>`;
+  const pale = (green, label, value, chipText) =>
+    `<div class="pale${green ? " g" : ""}"><div class="t">${esc(label)}</div><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span class="big n">${esc(value)}</span>${chip(chipText)}</div></div>`;
+  const line = (label, value, warn) => `<div class="line n${warn ? " warn" : ""}"><span>${esc(label)}</span><span>${esc(value)}</span></div>`;
+
+  function funnel(title, steps, colours) {
+    const max = Math.max(1, ...steps.map((s) => s.n));
+    const first = steps[0].n;
+    const rows = steps.map((s, i) => {
+      const step = i && steps[i - 1].n ? pct(s.n / steps[i - 1].n) : null;
+      const all = i && first ? pct(s.n / first) : null;
+      const w = s.n ? Math.max(1.5, (s.n / max) * 100) : 0;
+      return `<tr><th scope="row">${esc(s.step)}</th><td>${w ? `<div class="bar" style="width:${w}%;background:${colours[s.key] || C.sand}"></div>` : ""}</td><td class="r n">${num(s.n)}</td><td class="r n m">${step ?? ""}</td><td class="r n m">${all ?? ""}</td></tr>`;
+    }).join("");
+    return `<div class="card" style="flex-basis:460px"><h3>${esc(title)}</h3><table class="f"><thead><tr><th scope="col" style="width:32%">Step</th><th scope="col" style="width:38%"></th><th scope="col" class="r" style="width:10%">n</th><th scope="col" class="r" style="width:10%">step</th><th scope="col" class="r" style="width:10%">of all</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  // Bars for one series on their own scale, a 3px line for a second on its own scale.
+  function daily(title, series, barKey, lineKey, legend, lineColour) {
+    if (!series.length) return "";
+    const W = 420, H = 180, n = series.length, gap = n > 40 ? 1 : 6;
+    const bw = (W - gap * (n - 1)) / n;
+    const bmax = Math.max(1, ...series.map((d) => d[barKey]));
+    const lmax = lineKey ? Math.max(1, ...series.map((d) => d[lineKey])) : 1;
+    const bars = series.map((d, i) => { const h = (d[barKey] / bmax) * (H - 10); return h ? `<rect x="${(i * (bw + gap)).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(4, bw / 3).toFixed(1)}"/>` : ""; }).join("");
+    const pts = lineKey ? series.map((d, i) => `${(i * (bw + gap) + bw / 2).toFixed(1)},${(H - 4 - (d[lineKey] / lmax) * (H - 20)).toFixed(1)}`).join(" ") : "";
+    return `<div class="card" style="flex-basis:420px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>${esc(title)}</h3><span style="font-size:12px;color:var(--muted)">${esc(legend)}</span></div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="${esc(title)}"><g fill="#E3D9C8">${bars}</g>${n > 1 && lineKey ? `<polyline points="${pts}" fill="none" stroke="${lineColour}" stroke-width="3" stroke-linejoin="round"/>` : ""}</svg>
+      <div class="dates n"><span>${dayLabel(series[0].day)}</span><span>${dayLabel(series[n - 1].day)}</span></div></div>`;
+  }
+
+  function list(title, rows, fmt) {
+    if (!rows.length) return `<div class="card"><h3>${esc(title)}</h3><p class="empty">Nothing yet</p></div>`;
+    const max = Math.max(1, ...rows.map((r) => r.n));
+    return `<div class="card"><h3>${esc(title)}</h3><table class="f"><tbody>${rows.map((r) => `<tr><th scope="row" style="width:40%">${esc(fmt(r))}</th><td style="width:40%"><div class="bar" style="height:8px;width:${Math.max(2, (r.n / max) * 100)}%;background:${C.sandLine}"></div></td><td class="r n" style="width:20%">${num(r.n)}${r.share != null ? ` <span class="m">${pct(r.share)}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+
+  function speedRow(name, m, fmt) {
+    if (!m) return "";
+    const good = Math.round(m.good * 100), poor = Math.round(m.poor * 100), mid = Math.max(0, 100 - good - poor);
+    return `<div class="sp"><div class="line n"><span><b>${name}</b> ${fmt(m.p75)}</span><span>${good}% good</span></div><div class="bars"><div style="width:${good}%;background:${C.sage}"></div><div style="width:${mid}%;background:${C.sandLine}"></div><div style="width:${poor}%;background:${C.red}"></div></div></div>`;
+  }
+  const ms = (v) => (v >= 1000 ? (v / 1000).toFixed(1) + " s" : Math.round(v) + " ms");
+  function speedCard(d, label) {
+    const s = d.speed, rows = [speedRow("LCP", s.lcp, ms), speedRow("INP", s.inp, ms), speedRow("CLS", s.cls, (v) => v.toFixed(2))].join("");
+    return `<section class="card"><h2 class="label">${label}</h2>${rows || `<p class="empty">No readings yet</p>`}${s.api.total ? `<div class="n" style="font-size:13px;color:var(--muted)">API errors ${pct(s.api.errorRate) ?? "0%"} of ${num(s.api.total)}</div>` : ""}</section>`;
+  }
+
+  function watchCard(d) {
+    const w = d.watch;
+    const rows = [];
+    if (w.signedNoListShare != null) rows.push(line("Signed in, listed nothing", `${pct(w.signedNoListShare)} · ${num(w.signedNoList)}`, w.signedNoListShare > 0.5));
+    if (w.noShortlistShare != null) rows.push(line("Sale visitors, no shortlist", `${pct(w.noShortlistShare)} · ${num(w.noShortlist)}`, w.noShortlistShare > 0.95 && d.tiles.saleVisitors >= 20));
+    rows.push(line("Released, unpaid 3+ days", num(w.releasedUnpaid), w.releasedUnpaid > 0));
+    if (w.saleLcpPoor != null) rows.push(line("Sale pages, slow LCP", pct(w.saleLcpPoor), w.saleLcpPoor > 0.25));
+    const quiet = dailyQuiet(d.series);
+    if (quiet) rows.push(line("No visits for 7 days", "check the beacon", true));
+    return `<section class="card"><h2 class="label">4 · Watch</h2>${rows.join("")}</section>`;
+  }
+  // Tracking may be broken: 0 visitors for 7 full days after a week that averaged 15+.
+  function dailyQuiet(series) {
+    if (series.length < 15) return false;
+    const days = series.slice(0, -1);
+    const last7 = days.slice(-7), prev7 = days.slice(-14, -7);
+    return last7.every((x) => !x.visitors) && prev7.reduce((s, x) => s + x.visitors, 0) / 7 >= 15;
+  }
+
+  const KIND = {
+    seller_new: () => "New seller", piece_listed: (r) => `Piece listed${r.detail ? " · " + r.detail : ""}`,
+    pieces_sold: (r) => `Sold · ${r.n} piece${r.n === 1 ? "" : "s"}${r.detail ? " · " + r.detail : ""}`, piece_held: () => "Piece on hold",
+    sale_live: () => "Sale went live", sale_closed: () => "Sale closed", link_shared: (r) => `Sale link shared${r.detail ? " · " + r.detail : ""}`,
+    pdf_downloaded: () => "PDF catalog", inquiry_sent: (r) => `Inquiry · ${r.detail === "own" ? "own delivery" : r.detail || "pickup"} · ${r.n} piece${r.n === 1 ? "" : "s"}`,
+    details_released: (r) => `Details released${r.detail ? " · " + r.detail.replace(/\+/g, ", ").replace(/_/g, " ") : ""}`,
+    buyer_said_paid: () => "Buyer says paid", paid_marked: () => "Marked paid", card_paid: () => "Paid · card",
+    inquiry_done: () => "Picked up / delivered", inquiry_cancelled: () => "Request cancelled", buyer_deleted: () => "Buyer deleted a request", seller_deleted: () => "Seller deleted account",
+  };
+  const logRows = (rows, max) => rows.slice(0, max).map((r) => `<div class="n"><span class="tm">${stamp(r.at)}</span><span>${esc((KIND[r.kind] || (() => r.kind.replace(/_/g, " ")))(r))}</span></div>`).join("");
+  function logCard(d, max, dark = true) {
+    return `<section class="card${dark ? " dark" : ""}"><h2 class="label">Log</h2><div class="log" style="display:flex;flex-direction:column;gap:10px">${d.log.length ? logRows(d.log, max) : `<p class="empty" style="margin:0">Nothing yet</p>`}</div></section>`;
+  }
+
+  const SELLER_COLOURS = { visitors: C.ink, signin: C.sand, newSellers: C.bronze, listed: C.umber, shared: C.sandLine, inquiry: C.sage };
+  const BUYER_COLOURS = { saleVisitors: C.ink, opened: C.sand, shortlisted: C.sandLine, inquiries: C.sage, released: C.sand, paid: C.sage };
+  const KINDS = { home: "Homepage", sale: "Sale pages", request: "Request pages", seller: "Seller screens", signin: "Sign-in", legal: "Privacy, terms", demo: "Example sale", other: "Other" };
+
+  function topTiles(d) {
+    const t = d.tiles;
+    return `<div class="tiles">
+      ${tile(C.ink, "Unique visitors", t.visitors, null, `${num(t.saleVisitors)} on a sale page`)}
+      ${tile(C.bronze, "New sellers", t.newSellers, pct(t.newSellerRate), `${num(t.listedSellers)} listed a piece`)}
+      ${tile(C.umber, "Pieces listed", t.piecesListed, t.perSeller == null ? null : t.perSeller.toFixed(1) + " / seller", `${num(t.piecesSold)} sold`)}
+      ${tile(C.sage, "Inquiries sent", t.inquiries, pct(t.inquiryRate), "of sale-page visitors")}
+    </div>`;
+  }
+  function buyerTiles(d) {
+    const b = d.buyers;
+    const fulfil = `${num(b.pickup + b.own)} · ${num(b.delivery)}`;
+    return `<div class="tiles five">
+      ${pale(false, "Sale-page visitors", num(b.saleVisitors))}
+      ${pale(true, "Shortlisted", num(b.shortlisted), b.saleVisitors ? pct(b.shortlisted / b.saleVisitors) : null)}
+      ${pale(false, "Pickup · delivery", fulfil)}
+      ${pale(true, "Details released", num(b.released), b.inquiries ? pct(b.released / b.inquiries) : null)}
+      ${pale(false, "Paid", num(b.paid), b.cardPaid ? `${num(b.cardPaid)} card` : null)}
+    </div>`;
+  }
+
+  const views = {
+    Overview: (d) => `
+      <section><h2 class="label">1 · Visitors → sellers → inquiries</h2>${topTiles(d)}
+        <div class="row">${funnel("Seller path", d.sellerPath, SELLER_COLOURS)}${daily("Daily", d.series, "visitors", "inquiries", "bars visitors · line inquiries", C.sage)}</div></section>
+      <section><h2 class="label">2 · Buyers</h2>${buyerTiles(d)}</section>
+      <div class="row">${speedCard(d, "3 · Speed")}${watchCard(d)}${logCard(d, 8)}</div>`,
+    Reach: (d) => {
+      const r = d.reach;
+      return `<section><div class="tiles three">
+        ${tile(C.ink, "Unique visitors", r.visitors)}
+        ${pale(false, "Page views", num(r.views), r.visitors ? (r.views / r.visitors).toFixed(1) + " / visitor" : null)}
+        ${pale(false, "Sale-page visitors", num(r.saleVisitors), pct(r.visitors ? r.saleVisitors / r.visitors : null))}
+      </div>
+      <div class="row">${daily("Daily visitors", d.series, "visitors", null, "", C.ink)}${list("Views by page", r.byKind, (x) => KINDS[x.kind] || x.kind)}</div>
+      <div class="row">${list("Sources", r.sources, (x) => x.ref)}${list("Countries", r.countries, (x) => x.country || "Unknown")}</div></section>`;
+    },
+    Sellers: (d) => {
+      const s = d.sellers;
+      return `<section><div class="tiles">
+        ${tile(C.bronze, "New sellers", s.newSellers)}
+        ${tile(C.umber, "Pieces listed", s.piecesListed, s.listedSellers ? `${num(s.listedSellers)} sellers` : null)}
+        ${pale(false, "Pieces sold", num(s.piecesSold))}
+        ${tile(C.sage, "Sellers with an inquiry", s.inquirySellers)}
+      </div>
+      <div class="row">${funnel("Seller path", d.sellerPath, SELLER_COLOURS)}${daily("Daily", d.series, "listed", "sellers", "bars pieces listed · line new sellers", C.bronze)}</div>
+      <div class="row">${list("Rooms listed", s.rooms, (x) => x.room)}<div class="card"><h3>Sharing</h3>${line("Sales gone live", num(s.liveSales))}${line("Sellers who shared the link", num(s.sharedSellers))}${line("PDF catalogs", num(s.pdfs))}</div></div></section>`;
+    },
+    Buyers: (d) => {
+      const b = d.buyers;
+      return `<section>${buyerTiles(d)}
+        <div class="row">${funnel("Buyer path", d.buyerPath, BUYER_COLOURS)}${daily("Daily", d.series, "visitors", "inquiries", "bars visitors · line inquiries", C.sage)}</div>
+        <div class="row"><div class="card"><h3>How they want it</h3>${line("Pickup", num(b.pickup))}${line("Seller delivery", num(b.delivery))}${line("Own driver", num(b.own))}${line("Opened the inquiry form", num(b.interestOpened))}${line("Said they paid", num(b.saidPaid))}</div>
+        ${list("Details released", b.methods, (x) => x.method.replace(/\+/g, ", ").replace(/_/g, " "))}</div></section>`;
+    },
+    Speed: (d) => {
+      const s = d.speed;
+      const sale = s.saleLcp ? speedRow("LCP", s.saleLcp, ms) : `<p class="empty">No readings yet</p>`;
+      return `<div class="row">${speedCard(d, "All pages")}<section class="card"><h2 class="label">Sale pages</h2>${sale}</section></div>
+        <p class="empty">p75 over the range. Good: LCP under 2.5 s, INP under 200 ms, CLS under 0.1. INP is approximate (the longest interaction seen).</p>`;
+    },
+    Log: (d) => logCard(d, 100, false),
+  };
+
+  /* ---- shell ---- */
+  const uncounted = () => /(?:^|;\s*)compa_uncounted=1/.test(document.cookie);
+  function setCounted(on) {
+    const base = "compa_uncounted=1; Domain=tamero.app; Path=/; Secure; SameSite=Lax";
+    document.cookie = on ? base + "; Max-Age=0" : base + "; Max-Age=" + 400 * 86400;
+  }
+
+  function draw() {
+    document.getElementById("range").innerHTML = RANGES.map(([k, l]) => `<button type="button" data-range="${k}" aria-pressed="${k === range}">${l}</button>`).join("");
+    document.getElementById("tabs").innerHTML = TABS.map((t) => {
+      const badge = data && t === "Sellers" ? data.tiles.newSellers : data && t === "Buyers" ? data.tiles.inquiries : null;
+      return `<button type="button" role="tab" data-tab="${t}" aria-selected="${t === tab}">${t}${badge ? `<span class="badge n">${num(badge)}</span>` : ""}</button>`;
+    }).join("");
+    const main = document.getElementById("main");
+    if (error) main.innerHTML = `<div class="err">${esc(error)}</div>`;
+    else if (!data) main.innerHTML = `<p class="empty">Loading…</p>`;
+    else main.innerHTML = views[tab](data);
+    const counted = !uncounted();
+    document.getElementById("foot").innerHTML = `<footer><button type="button" class="sw" role="switch" aria-checked="${counted}" id="sw"><span class="track"></span>Include this browser</button>
+      ${data ? `<span class="n">counting since ${dayLabel(data.since.slice(0, 10))} · updated ${hm(data.generated)}</span>` : ""}</footer>`;
+  }
+
+  async function load() {
+    error = null;
+    try {
+      const res = await fetch(`/stats?range=${encodeURIComponent(range)}`, { cache: "no-store", credentials: "same-origin" });
+      if (!res.ok) throw new Error(res.status === 403 ? "Signed out. Reload to sign in again." : `Couldn't load (${res.status})`);
+      data = await res.json();
+    } catch (e) {
+      error = e.message || "Couldn't load";
+    }
+    draw();
+  }
+
+  document.addEventListener("click", (e) => {
+    const r = e.target.closest("[data-range]"), t = e.target.closest("[data-tab]"), sw = e.target.closest("#sw");
+    if (r) { range = r.dataset.range; store.set("gossip.range", range); data = null; draw(); load(); }
+    if (t) { tab = t.dataset.tab; store.set("gossip.tab", tab); draw(); }
+    if (sw) { setCounted(uncounted()); draw(); }
+  });
+  draw();
+  load();
+})();
+</script>
+</body>
+</html>

@@ -8,6 +8,8 @@
 
   "routes": [
     { "pattern": "tamero.app", "custom_domain": true },
+    // Gossip for Tamero: the owner's dashboard, behind Cloudflare Access (src/gossip.js)
+    { "pattern": "gossip.tamero.app", "custom_domain": true },
     // Old addresses: page loads here redirect to tamero.app (src/worker.js OLD_HOSTS)
     { "pattern": "www.tamero.app", "custom_domain": true },
     { "pattern": "tamero.danisbuilding.cc", "custom_domain": true },

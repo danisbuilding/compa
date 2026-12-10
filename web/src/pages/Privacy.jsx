@@ -27,7 +27,7 @@ function Legal({ prefix, parts }) {
 }
 
 export default function Privacy() {
-  return <Legal prefix="privacy" parts={['who', 'what', 'why', 'share', 'keep', 'rights', 'contact']} />;
+  return <Legal prefix="privacy" parts={['who', 'what', 'why', 'stats', 'share', 'keep', 'rights', 'contact']} />;
 }
 
 export function Terms() {
