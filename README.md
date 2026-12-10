@@ -1,6 +1,6 @@
 # Tamero
 
-A bilingual (EN/ES) catalog and inquiry tool for selling your things through WhatsApp groups. Live at https://tamero.danisbuilding.cc. What it does and how it's built: [SPEC.md](SPEC.md).
+A bilingual (EN/ES) catalog and inquiry tool for selling your things through WhatsApp groups. Live at https://tamero.app. What it does and how it's built: [SPEC.md](SPEC.md).
 
 ## Run it
 

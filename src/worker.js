@@ -90,9 +90,9 @@ async function serveSale(request, env, slug) {
     .transform(page);
 }
 
-// The app was called Compa until Dec 9 2026. Page loads and links (shared sales, sign-in links)
-// on the old address move to the same path on the new one; other requests (POSTs, webhooks) still work there.
-const OLD_HOSTS = ['compa.danisbuilding.cc'];
+// Tamero lives at tamero.app (since Dec 9 2026). Page loads and links (shared sales, sign-in links)
+// on the older addresses move to the same path there; other requests (POSTs, webhooks) still work on them.
+const OLD_HOSTS = ['www.tamero.app', 'tamero.danisbuilding.cc', 'compa.danisbuilding.cc'];
 
 export default {
   fetch(request, env, ctx) {

@@ -7,8 +7,10 @@
   "observability": { "enabled": true },
 
   "routes": [
+    { "pattern": "tamero.app", "custom_domain": true },
+    // Old addresses: page loads here redirect to tamero.app (src/worker.js OLD_HOSTS)
+    { "pattern": "www.tamero.app", "custom_domain": true },
     { "pattern": "tamero.danisbuilding.cc", "custom_domain": true },
-    // Old name: requests here redirect to tamero.danisbuilding.cc (src/worker.js)
     { "pattern": "compa.danisbuilding.cc", "custom_domain": true }
   ],
   "workers_dev": true,
@@ -37,7 +39,7 @@
   "ai": { "binding": "AI" },
 
   "vars": {
-    "APP_URL": "https://tamero.danisbuilding.cc",
+    "APP_URL": "https://tamero.app",
     // Sender for sign-in links (danisbuilding.cc is already verified in Resend)
     "MAIL_FROM": "Tamero <tamero@danisbuilding.cc>",
     // "true" shows sign-in links on screen instead of emailing (local dev only)
