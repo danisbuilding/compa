@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n, useStartLang } from '../i18n.jsx';
-import { api, Icon, LangSwitch, Link, navigate } from '../lib.jsx';
+import { api, Icon, LangSwitch, Link, navigate, Brand } from '../lib.jsx';
 import { SignInWindow } from './SignIn.jsx';
 import { useMoney } from '../money.jsx';
 
@@ -59,7 +59,7 @@ export default function Home() {
           />
         ))}
         <header className="hero-top">
-          <span className="wordmark">Tamero</span>
+          <Brand />
           <div className="hero-right">
             {signedIn
               ? <button type="button" className="hero-signin" onClick={start}>{t('home.yours')}</button>

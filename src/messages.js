@@ -55,10 +55,11 @@ export function loginEmail({ lang, link }) {
   const text = es
     ? `Entra a Tamero con este enlace (vale 30 minutos):\n\n${link}\n\nSi no lo pediste, ignora este correo.`
     : `Sign in to Tamero with this link (valid for 30 minutes):\n\n${link}\n\nIf you didn’t ask for it, ignore this email.`;
-  const html = `<div style="font-family:Helvetica,Arial,sans-serif;font-size:15px;color:#111;line-height:1.5">
-<p style="font-family:Georgia,serif;font-style:italic;font-size:24px;margin:0 0 16px">Tamero</p>
+  const origin = new URL(link).origin;
+  const html = `<div style="font-family:Helvetica,Arial,sans-serif;font-size:15px;color:#3A342D;line-height:1.5">
+<p style="margin:0 0 16px"><img src="${origin}/seal-96.png" width="40" height="40" alt="" style="vertical-align:middle;margin-right:10px"><span style="font-family:Georgia,serif;font-size:24px;vertical-align:middle">Tamero</span></p>
 <p>${es ? 'Entra a Tamero con este botón. El enlace vale 30 minutos.' : 'Sign in to Tamero with this button. The link is valid for 30 minutes.'}</p>
-<p><a href="${link}" style="display:inline-block;background:#111;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none">${es ? 'Entrar' : 'Sign in'}</a></p>
+<p><a href="${link}" style="display:inline-block;background:#3A342D;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none">${es ? 'Entrar' : 'Sign in'}</a></p>
 <p style="color:#6b6b6b;font-size:13px">${es ? 'Si no lo pediste, ignora este correo.' : 'If you didn’t ask for it, ignore this email.'}</p></div>`;
   return { subject, text, html };
 }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n, useDefaultLang, pick } from '../i18n.jsx';
 import { useTheme } from '../themes.js';
-import { api, dateLabel, errorText, Field, Icon, LangSwitch, Loading, mxn, Sheet, usd } from '../lib.jsx';
+import { api, dateLabel, errorText, Field, Icon, LangSwitch, Loading, mxn, Sheet, usd, Brand } from '../lib.jsx';
 import { Footer } from './Home.jsx';
 import { useMoney } from '../money.jsx';
 
@@ -216,7 +216,7 @@ function SaleMessage({ code }) {
   const { t } = useI18n();
   return (
     <main className="narrow">
-      <header className="bar"><span className="wordmark">Tamero</span><LangSwitch /></header>
+      <header className="bar"><Brand /><LangSwitch /></header>
       <section className="card-pad">
         <h1 className="h1">{t(code === 'closed' ? 'sale.closed' : 'sale.notFound')}</h1>
         <p className="muted">{t('sale.notFoundBody')}</p>

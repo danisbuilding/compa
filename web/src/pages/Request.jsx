@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useI18n, useDefaultLang, pick } from '../i18n.jsx';
 import { useTheme } from '../themes.js';
-import { api, copyText, dateLabel, errorText, Icon, LangSwitch, Loading, mxn, Toast, usd, useLocation, useToast } from '../lib.jsx';
+import { api, copyText, dateLabel, errorText, Icon, LangSwitch, Loading, mxn, Toast, usd, useLocation, useToast, Brand } from '../lib.jsx';
 
 const USD = ['venmo', 'zelle'];
 
@@ -67,7 +67,7 @@ export default function Request({ token }) {
     <main className="narrow request">
       {d.demo && window.self === window.top && <p className="preview-bar demo">{t('sale.demo')}</p>}
       <header className="bar">
-        <span className="wordmark">Tamero</span>
+        <Brand />
         <LangSwitch />
       </header>
       <section className="card-pad stack">

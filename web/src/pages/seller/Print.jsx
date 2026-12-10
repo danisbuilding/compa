@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import { useI18n, pick } from '../../i18n.jsx';
-import { api, Icon, Link, Loading, navigate } from '../../lib.jsx';
+import { api, Icon, Link, Loading, navigate, Seal } from '../../lib.jsx';
 import { money } from '../../money.jsx';
 import { useTheme } from '../../themes.js';
 
@@ -53,7 +53,7 @@ export default function Print() {
       </div>
 
       <section className="lb-cover">
-        <p className="lb-brand">Tamero</p>
+        <p className="lb-brand"><Seal size={22} />Tamero</p>
         <h1>{title}</h1>
         <p className="lb-meta">{[me.seller.name, me.sale.pickup_area, month].filter(Boolean).join(' · ')}</p>
         {cover && <span className="lb-frame lb-hero"><img src={cover.photos[0].url} alt="" /></span>}
