@@ -19,7 +19,7 @@ export const ALLOWED_SERVICE_TOKENS = [];
 
 // Everything before this was DP testing. Older rows stay in the database; move this
 // back to show them. Keep danisbuilding-site lib/tamero.js in step.
-export const COUNTING_FROM = '2026-12-10T18:00:00.000Z'; // Dec 10, noon Mexico City
+export const COUNTING_FROM = '2026-12-10T16:00:00.000Z'; // Dec 10, 10 am Mexico City
 
 export const UNCOUNTED_COOKIE = 'compa_uncounted';
 const SESSION_COOKIE = 'compa_s';
