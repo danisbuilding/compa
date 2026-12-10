@@ -67,7 +67,7 @@ export default function Request({ token }) {
     <main className="narrow request">
       {d.demo && window.self === window.top && <p className="preview-bar demo">{t('sale.demo')}</p>}
       <header className="bar">
-        <span className="wordmark">Compa</span>
+        <span className="wordmark">Tamero</span>
         <LangSwitch />
       </header>
       <section className="card-pad stack">

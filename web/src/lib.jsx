@@ -215,5 +215,5 @@ export async function copyText(s) {
 }
 
 export function Wordmark({ to = '/' }) {
-  return <Link to={to} className="wordmark">Compa</Link>;
+  return <Link to={to} className="wordmark">Tamero</Link>;
 }

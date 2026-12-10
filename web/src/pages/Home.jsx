@@ -59,7 +59,7 @@ export default function Home() {
           />
         ))}
         <header className="hero-top">
-          <span className="wordmark">Compa</span>
+          <span className="wordmark">Tamero</span>
           <div className="hero-right">
             {signedIn
               ? <button type="button" className="hero-signin" onClick={start}>{t('home.yours')}</button>

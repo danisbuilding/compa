@@ -1,4 +1,4 @@
-// Compa Worker: API under /api/*, photos under /p/*, link previews for /s/*;
+// Tamero Worker (formerly Compa): API under /api/*, photos under /p/*, link previews for /s/*;
 // everything else is the Vite-built app in ./dist. Build order and rules live in SPEC.md.
 import { Hono } from 'hono';
 import { authRoutes } from './auth.js';
@@ -65,7 +65,7 @@ async function serveSale(request, env, slug) {
   }
   if (!data) return page;
   const lang = data.sale.default_lang;
-  const title = (lang === 'es' ? data.sale.title_es : data.sale.title_en) || 'Compa';
+  const title = (lang === 'es' ? data.sale.title_es : data.sale.title_en) || 'Tamero';
   const prices = data.items.map((i) => i.price_mxn);
   const lo = Math.min(...prices), hi = Math.max(...prices);
   const range = prices.length ? (lo === hi ? `${fmtMXN(lo)} MXN` : `${fmtMXN(lo)}–${fmtMXN(hi)} MXN`) : '';
@@ -82,7 +82,7 @@ async function serveSale(request, env, slug) {
     `<meta name="twitter:card" content="summary_large_image">`,
   ].join('');
   return new HTMLRewriter()
-    .on('title', { element: (el) => el.setInnerContent(`${title} · Compa`) })
+    .on('title', { element: (el) => el.setInnerContent(`${title} · Tamero`) })
     .on('meta[property^="og:"]', { element: (el) => el.remove() })
     .on('meta[name="twitter:card"]', { element: (el) => el.remove() })
     .on('meta[name="description"]', { element: (el) => el.setAttribute('content', desc) })
@@ -90,9 +90,16 @@ async function serveSale(request, env, slug) {
     .transform(page);
 }
 
+// The app was called Compa until Dec 9 2026. Page loads and links (shared sales, sign-in links)
+// on the old address move to the same path on the new one; other requests (POSTs, webhooks) still work there.
+const OLD_HOSTS = ['compa.danisbuilding.cc'];
+
 export default {
   fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (OLD_HOSTS.includes(url.hostname) && (request.method === 'GET' || request.method === 'HEAD')) {
+      return Response.redirect(new URL(url.pathname + url.search, env.APP_URL).toString(), 301);
+    }
     if (url.pathname.startsWith('/api/')) return app.fetch(request, env, ctx);
     if (url.pathname.startsWith('/p/')) return servePhoto(env, decodeURIComponent(url.pathname.slice(3)));
     const sale = url.pathname.match(/^\/s\/([a-z0-9-]+)\/?$/);

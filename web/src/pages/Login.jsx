@@ -11,7 +11,7 @@ export default function Login() {
     <main className="signin-page">
       <img className="signin-bg" src={signInPhoto('1775029676739-86443af4010d', 1600)} alt="" />
       <header className="hero-top">
-        <Link to="/" className="wordmark">Compa</Link>
+        <Link to="/" className="wordmark">Tamero</Link>
         <div className="glass"><LangSwitch /></div>
       </header>
       <SignInCard mode="signin" photo={signInPhoto('1795640010496-c8c895835118')} error={query.get('expired') ? t('login.expired') : ''} />

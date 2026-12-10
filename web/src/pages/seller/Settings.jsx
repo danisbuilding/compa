@@ -120,7 +120,7 @@ export default function Settings() {
       <form className="block" onSubmit={saveSale}>
         <h2 className="eyebrow">{t('settings.sale')}</h2>
         <Field label={t('settings.saleTitle')} hint={t('settings.saleTitleHint')}><input value={sale.title} onChange={(e) => setSale({ ...sale, title: e.target.value })} maxLength={80} /></Field>
-        <Field label={t('settings.link')} hint={`compa.danisbuilding.cc/s/${sale.slug}`}>
+        <Field label={t('settings.link')} hint={`${me.saleUrl.replace(/^https?:\/\//, '').replace(/\/s\/.*$/, '')}/s/${sale.slug}`}>
           <input value={sale.slug} onChange={(e) => setSale({ ...sale, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} maxLength={40} />
         </Field>
         <div className="field">

@@ -22,10 +22,10 @@ export async function salePreview(env, slug) {
 
 function sellerContactLink(seller, text, lang) {
   if (seller.primary_channel === 'email' && seller.contact_email) {
-    return mailLink(seller.contact_email, lang === 'es' ? 'Me interesa tu venta en Compa' : 'About your Compa sale', text);
+    return mailLink(seller.contact_email, lang === 'es' ? 'Me interesa tu venta en Tamero' : 'About your Tamero sale', text);
   }
   if (seller.phone) return waLink(seller.phone, text);
-  return seller.contact_email ? mailLink(seller.contact_email, 'Compa', text) : null;
+  return seller.contact_email ? mailLink(seller.contact_email, 'Tamero', text) : null;
 }
 
 export function publicRoutes(app) {

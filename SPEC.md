@@ -2,7 +2,7 @@
 
 Living copy: https://claude.ai/artifact/NykVEgJLXZ12GLqNF9keF6 · Mockups: https://claude.ai/artifact/1kCjsCCdb2WBTJLUcbpiUK (Historia B for browsing, the "Compa" row for the flows)
 
-Compa is a bilingual (English/Spanish) catalog and inquiry tool for people selling their own things through WhatsApp groups. Any seller signs up, adds pieces from their phone, and shares one link. Buyers browse, shortlist, say how they want the pieces and how they'd like to pay; the seller decides who gets payment details. First sale: compa.danisbuilding.cc.
+Compa is a bilingual (English/Spanish) catalog and inquiry tool for people selling their own things through WhatsApp groups. Any seller signs up, adds pieces from their phone, and shares one link. Buyers browse, shortlist, say how they want the pieces and how they'd like to pay; the seller decides who gets payment details. First sale: tamero.danisbuilding.cc.
 
 ## Decisions
 
@@ -27,6 +27,7 @@ Compa is a bilingual (English/Spanish) catalog and inquiry tool for people selli
 | Currency | Prices are stored and paid in MXN. Buyers browse in their own currency by country (Cloudflare `cf.country` → `/api/money`): USD, CAD, MXN, GBP, EUR (eurozone), AUD, BRL; anything else USD. Daily rates from Frankfurter, cached in D1 `fx`. Totals in the interest flow and everything on the request page stay in MXN (with ≈ local beside totals); Venmo/Zelle keep their USD amount. `?cur=XXX` previews a currency. |
 | Pricing currency | The piece editor has a currency dropdown (Dec 9 2026): MXN (default), USD, EUR, then CAD, GBP, AUD, BRL. Only MXN can be picked for now; the rest are greyed out. `items.price_currency` stores it; the list and the switched-on set are `PRICE_CURRENCIES` / `PRICE_CURRENCIES_ON` in `src/util.js`, sent to the editor in `/api/me`, and the API refuses any other currency. Turning one on also means converting it wherever prices are added up or charged (request totals, Stripe Checkout, sale totals, PDF), since `price_mxn` assumes pesos today. |
 | Brand | Compa is a DIB Works product (DIB Works is part of LVT8 Technical LLC). Never credit "Dan is building" in the product. No city-specific references in copy. Footer follows Bringest: Privacy · Terms · Contact (support@dib.works), then "Compa is a DIB Works product, operated by LVT8 Technical LLC. © year". Terms at /terminos (/terms), modeled on Bringest's. |
+| Name | **Tamero** (renamed from Compa Dec 9 2026; Compa was taken). Lives at tamero.danisbuilding.cc; GET requests to compa.danisbuilding.cc redirect to the same path there (src/worker.js OLD_HOSTS), so old sale and sign-in links keep working. Mail comes from Tamero <tamero@danisbuilding.cc>. Internal names (repo, Worker `compa`, D1 `compa`, R2 `compa-photos`, cookie `compa_s`, storage keys) are unchanged. Italian *t'amerò* = "I will love you". |
 | Homepage | Option A (Dec 8): full-screen rotating interior photos (6 s crossfade, no captions), "Sell beautifully." / "Vende bonito.", "One link for everything you’re selling.", button "Create your catalog", "See an example" opens the example sale (/s/demo, static data in src/demo.js, nothing stored or sent) in a window over the page; a row of framed example pieces opens it at that piece. Photos from Unsplash. |
 
 ## Flows
@@ -77,7 +78,7 @@ See `migrations/0001_init.sql` (already applied to the remote D1 `compa`).
 
 ## Build order
 
-1. [x] Repo, Worker, D1 (`compa`), R2 (`compa-photos`), deploy, compa.danisbuilding.cc with a bilingual placeholder
+1. [x] Repo, Worker, D1 (`compa`), R2 (`compa-photos`), deploy, tamero.danisbuilding.cc with a bilingual placeholder
 2. [x] Seller sign-in (email link) and settings, EN/ES throughout
 3. [x] Pieces: add/edit, photos, background removal, frame, auto-Spanish; list with status
 4. [x] Buyer sale page (Historia B), item stories, shortlist, link previews

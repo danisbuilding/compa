@@ -216,7 +216,7 @@ function SaleMessage({ code }) {
   const { t } = useI18n();
   return (
     <main className="narrow">
-      <header className="bar"><span className="wordmark">Compa</span><LangSwitch /></header>
+      <header className="bar"><span className="wordmark">Tamero</span><LangSwitch /></header>
       <section className="card-pad">
         <h1 className="h1">{t(code === 'closed' ? 'sale.closed' : 'sale.notFound')}</h1>
         <p className="muted">{t('sale.notFoundBody')}</p>

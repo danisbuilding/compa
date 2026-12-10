@@ -364,7 +364,7 @@ export function sellerRoutes(app) {
     ]);
     const requestUrl = `${c.env.APP_URL}/r/${inq.token}`;
     const text = releaseMessage({ lang: inq.lang, buyerName: inq.buyer_name, sellerName: seller.name || '', requestUrl });
-    const link = inq.buyer_phone ? waLink(inq.buyer_phone, text) : mailLink(inq.buyer_email, inq.lang === 'es' ? 'Tu pedido en Compa' : 'Your Compa request', text);
+    const link = inq.buyer_phone ? waLink(inq.buyer_phone, text) : mailLink(inq.buyer_email, inq.lang === 'es' ? 'Tu pedido en Tamero' : 'Your Tamero request', text);
     return c.json({ ok: true, link });
   });
 

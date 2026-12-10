@@ -1,4 +1,4 @@
-// Turns a phone photo into a Compa listing photo: background removed (in the browser,
+// Turns a phone photo into a Tamero listing photo: background removed (in the browser,
 // with @imgly/background-removal), the piece set on a soft studio backdrop with a
 // shadow, inside a white mat with a hairline border. 4:5, 1200×1500.
 const W = 1200;

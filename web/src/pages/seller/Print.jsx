@@ -27,7 +27,7 @@ export default function Print() {
   useTheme(me?.sale.theme);
   const title = me ? pick(me.sale, 'title', lang) : '';
   useEffect(() => {
-    if (title) document.title = `${title} · Compa`;
+    if (title) document.title = `${title} · Tamero`;
   }, [title]);
 
   // Open the print screen once every photo has loaded.
@@ -53,7 +53,7 @@ export default function Print() {
       </div>
 
       <section className="lb-cover">
-        <p className="lb-brand">Compa</p>
+        <p className="lb-brand">Tamero</p>
         <h1>{title}</h1>
         <p className="lb-meta">{[me.seller.name, me.sale.pickup_area, month].filter(Boolean).join(' · ')}</p>
         {cover && <span className="lb-frame lb-hero"><img src={cover.photos[0].url} alt="" /></span>}
@@ -84,7 +84,7 @@ export default function Print() {
           ))}
         </section>
       )}
-      <p className="lb-foot">Compa · {me.saleUrl.replace(/^https?:\/\//, '')}</p>
+      <p className="lb-foot">Tamero · {me.saleUrl.replace(/^https?:\/\//, '')}</p>
     </main>
   );
 }

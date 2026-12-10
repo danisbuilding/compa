@@ -1,4 +1,6 @@
-# Working on Compa
+# Working on Tamero (formerly Compa)
+
+Tamero is the public name since Dec 9 2026 (tamero.danisbuilding.cc; compa.danisbuilding.cc redirects there). The repo, Worker, D1 database, R2 bucket, cookie and storage keys keep the old `compa` name on purpose.
 
 Read SPEC.md first; it is the source of truth for decisions, flows and build order. Tick the build-order box when a step ships.
 

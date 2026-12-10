@@ -1,5 +1,5 @@
 // Stripe Connect, same pattern as Vivibra: each seller has their own Stripe account,
-// created and onboarded through Compa; card payments are direct charges on it.
+// created and onboarded through Tamero; card payments are direct charges on it.
 
 const API = 'https://api.stripe.com/v1';
 export const STRIPE_COUNTRIES = ['MX', 'US'];
@@ -61,7 +61,7 @@ export function createCheckout(env, { account, items, deliveryFee, lang, token, 
     price_data: {
       currency: 'mxn',
       unit_amount: Math.round(i.price_mxn * 100),
-      product_data: { name: (lang === 'es' ? i.title_es || i.title_en : i.title_en || i.title_es) || 'Compa' },
+      product_data: { name: (lang === 'es' ? i.title_es || i.title_en : i.title_en || i.title_es) || 'Tamero' },
     },
   }));
   if (deliveryFee > 0) {

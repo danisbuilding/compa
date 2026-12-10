@@ -6,7 +6,11 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
 
-  "routes": [{ "pattern": "compa.danisbuilding.cc", "custom_domain": true }],
+  "routes": [
+    { "pattern": "tamero.danisbuilding.cc", "custom_domain": true },
+    // Old name: requests here redirect to tamero.danisbuilding.cc (src/worker.js)
+    { "pattern": "compa.danisbuilding.cc", "custom_domain": true }
+  ],
   "workers_dev": true,
 
   // Front end built by Vite into ./dist; the Worker answers /api/* and
@@ -15,7 +19,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/p/*", "/s/*"]
+    "run_worker_first": true
   },
 
   "d1_databases": [
@@ -33,9 +37,9 @@
   "ai": { "binding": "AI" },
 
   "vars": {
-    "APP_URL": "https://compa.danisbuilding.cc",
+    "APP_URL": "https://tamero.danisbuilding.cc",
     // Sender for sign-in links (danisbuilding.cc is already verified in Resend)
-    "MAIL_FROM": "Compa <compa@danisbuilding.cc>",
+    "MAIL_FROM": "Tamero <tamero@danisbuilding.cc>",
     // "true" shows sign-in links on screen instead of emailing (local dev only)
     "DEV_SHOW_LINKS": "false"
   }

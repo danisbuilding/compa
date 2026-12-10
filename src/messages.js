@@ -51,13 +51,13 @@ export function releaseMessage({ lang, buyerName, sellerName, requestUrl }) {
 
 export function loginEmail({ lang, link }) {
   const es = lang === 'es';
-  const subject = es ? 'Tu enlace para entrar a Compa' : 'Your Compa sign-in link';
+  const subject = es ? 'Tu enlace para entrar a Tamero' : 'Your Tamero sign-in link';
   const text = es
-    ? `Entra a Compa con este enlace (vale 30 minutos):\n\n${link}\n\nSi no lo pediste, ignora este correo.`
-    : `Sign in to Compa with this link (valid for 30 minutes):\n\n${link}\n\nIf you didn’t ask for it, ignore this email.`;
+    ? `Entra a Tamero con este enlace (vale 30 minutos):\n\n${link}\n\nSi no lo pediste, ignora este correo.`
+    : `Sign in to Tamero with this link (valid for 30 minutes):\n\n${link}\n\nIf you didn’t ask for it, ignore this email.`;
   const html = `<div style="font-family:Helvetica,Arial,sans-serif;font-size:15px;color:#111;line-height:1.5">
-<p style="font-family:Georgia,serif;font-style:italic;font-size:24px;margin:0 0 16px">Compa</p>
-<p>${es ? 'Entra a Compa con este botón. El enlace vale 30 minutos.' : 'Sign in to Compa with this button. The link is valid for 30 minutes.'}</p>
+<p style="font-family:Georgia,serif;font-style:italic;font-size:24px;margin:0 0 16px">Tamero</p>
+<p>${es ? 'Entra a Tamero con este botón. El enlace vale 30 minutos.' : 'Sign in to Tamero with this button. The link is valid for 30 minutes.'}</p>
 <p><a href="${link}" style="display:inline-block;background:#111;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none">${es ? 'Entrar' : 'Sign in'}</a></p>
 <p style="color:#6b6b6b;font-size:13px">${es ? 'Si no lo pediste, ignora este correo.' : 'If you didn’t ask for it, ignore this email.'}</p></div>`;
   return { subject, text, html };
@@ -68,7 +68,7 @@ export function newInquiryEmail({ lang, buyerName, items, panelUrl }) {
   const names = items.map((i) => (es ? i.title_es || i.title_en : i.title_en || i.title_es)).join(', ');
   return {
     subject: es ? `${buyerName} quiere: ${names}` : `${buyerName} is interested in ${names}`,
-    text: (es ? `Nuevo interesado en tu venta de Compa.\n\n` : `New request on your Compa sale.\n\n`) + `${panelUrl}`,
+    text: (es ? `Nuevo interesado en tu venta de Tamero.\n\n` : `New request on your Tamero sale.\n\n`) + `${panelUrl}`,
   };
 }
 
