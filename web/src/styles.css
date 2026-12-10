@@ -70,7 +70,7 @@ a { color: var(--ink); }
 .card-pad { padding: 12px 20px 40px; display: flex; flex-direction: column; gap: 16px; }
 .page { max-width: 720px; margin: 0 auto; padding: 8px 20px 120px; display: flex; flex-direction: column; gap: 18px; }
 .loading { padding: 80px 20px; text-align: center; color: var(--muted); }
-.wordmark { display: inline-flex; align-items: center; gap: 9px; font-family: var(--serif); font-weight: 400; font-size: 23px; letter-spacing: 0.01em; text-decoration: none; color: var(--ink); }
+.wordmark { display: inline-flex; align-items: center; gap: 9px; font-family: var(--serif); font-style: italic; font-size: 24px; text-decoration: none; color: var(--ink); }
 .seal { flex: none; display: block; }
 .wordmark .seal { width: 1.3em; height: 1.3em; }
 .lb-brand .seal { width: 1.2em; height: 1.2em; }
@@ -410,7 +410,7 @@ select { width: auto; }
 .lb-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 6px 0 26px; }
 .lb-tools p { flex-basis: 100%; margin: 0; }
 .lb-cover { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 0 40px; }
-.lb-brand { display: inline-flex; align-items: center; gap: 8px; font-family: var(--serif); font-size: 20px; margin: 0; color: var(--muted); }
+.lb-brand { display: inline-flex; align-items: center; gap: 8px; font-family: var(--serif); font-style: italic; font-size: 20px; margin: 0; color: var(--muted); }
 .lb-cover h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(40px, 8vw, 64px); line-height: 1; letter-spacing: -0.02em; margin: 18px 0 0; }
 .lb-meta { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
 .lb-frame { position: relative; display: block; aspect-ratio: 4 / 5; background: #fff; padding: 7px; border-radius: 14px; box-shadow: 0 0 0 1px var(--line); }
