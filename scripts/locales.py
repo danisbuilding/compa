@@ -9,7 +9,7 @@ S = {
  "lang.en": ["English", "inglés"], "lang.es": ["Spanish", "español"],
  # home
  "home.title": ["Sell beautifully.", "Vende bonito."],
- "home.body": ["One link for everything you’re selling.", "Un solo link para todo lo que vendes."],
+ "home.body": ["The simple, elegant way to resell items among friends, communities, or other trusted groups.", "La forma sencilla y elegante de revender entre amigos, comunidades u otros grupos de confianza."],
  "home.cta": ["Create your catalog", "Crea tu catálogo"],
  "home.demo": ["See an example", "Ver un ejemplo"], "home.demoTitle": ["Example sale", "Venta de ejemplo"],
  "home.chair": ["Leather armchair", "Sillón de piel"], "home.table": ["Travertine side table", "Mesa auxiliar de travertino"],
