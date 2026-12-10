@@ -6,6 +6,7 @@ import { sellerRoutes } from './seller.js';
 import { publicRoutes, salePreview } from './public.js';
 import { demoRoutes } from './demo.js';
 import { fmtMXN } from './util.js';
+import { purgeOldData } from './retention.js';
 
 const app = new Hono();
 
@@ -105,5 +106,9 @@ export default {
     const sale = url.pathname.match(/^\/s\/([a-z0-9-]+)\/?$/);
     if (sale && request.method === 'GET') return serveSale(request, env, sale[1]);
     return env.ASSETS.fetch(request);
+  },
+  // Daily (wrangler.jsonc triggers): delete data the privacy notice says we no longer keep.
+  scheduled(event, env, ctx) {
+    ctx.waitUntil(purgeOldData(env));
   },
 };

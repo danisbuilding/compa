@@ -78,5 +78,6 @@ export function demoRoutes(app) {
     });
   });
   app.post('/api/r/demo/paid', (c) => c.json({ ok: true, demo: true }));
+  app.post('/api/r/demo/delete', (c) => c.json({ ok: true }));
   app.post('/api/r/demo/checkout', (c) => err(c, 'card_not_available', 400));
 }

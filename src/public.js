@@ -3,7 +3,8 @@ import { randomId, now, str, err, cleanEmail, normalizePhone, parseJSON, METHODS
 import { itemsWithPhotos, publicSeller, paymentMethods, inquiryItems, activeRelease } from './seller.js';
 import { currentSellerId } from './auth.js';
 import { mxnUsd, sendEmail, fxRates, CURRENCIES } from './services.js';
-import { buyerMessage, newInquiryEmail, paidReportEmail } from './messages.js';
+import { buyerMessage, newInquiryEmail, paidReportEmail, buyerDeletedEmail } from './messages.js';
+import { ipHash, requestBlocked, alertAllowed } from './limits.js';
 import { createCheckout, expireCheckout, verifyWebhook } from './stripe.js';
 
 async function saleBySlug(env, slug) {
@@ -89,6 +90,8 @@ export function publicRoutes(app) {
     const recent = await c.env.DB.prepare('SELECT count(*) AS n FROM inquiries WHERE sale_id = ? AND created_at > ? AND (buyer_phone = ? OR buyer_email = ?)')
       .bind(sale.id, addMinutes(-60), phone || '-', email || '-').first();
     if ((recent?.n || 0) >= 8) return err(c, 'too_many', 429);
+    const ip = await ipHash(c);
+    if (await requestBlocked(c.env, ip)) return err(c, 'too_many', 429);
 
     const ids = [...new Set((b.item_ids || []).map(String))].slice(0, 30);
     if (!ids.length) return err(c, 'no_items');
@@ -123,12 +126,12 @@ export function publicRoutes(app) {
     const message = buyerMessage({ lang, buyerName: name, sellerName: seller.name, items, fulfilment: kind, slotDate, slotPart, otherTime, address, method, requestUrl });
     await c.env.DB.batch([
       c.env.DB.prepare(
-        'INSERT INTO inquiries (id, sale_id, token, buyer_name, buyer_phone, buyer_email, lang, fulfilment, own_delivery, slot_date, slot_window, other_time, address, preferred_method, message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-      ).bind(id, sale.id, token, name, phone, email, lang, fulfilment, kind === 'own' ? 1 : 0, slotDate, slotPart, otherTime, address ? JSON.stringify(address) : null, method, message),
+        'INSERT INTO inquiries (id, sale_id, token, buyer_name, buyer_phone, buyer_email, lang, fulfilment, own_delivery, slot_date, slot_window, other_time, address, preferred_method, message, ip_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(id, sale.id, token, name, phone, email, lang, fulfilment, kind === 'own' ? 1 : 0, slotDate, slotPart, otherTime, address ? JSON.stringify(address) : null, method, message, ip),
       ...items.map((i) => c.env.DB.prepare('INSERT INTO inquiry_items (inquiry_id, item_id) VALUES (?, ?)').bind(id, i.id)),
     ]);
 
-    if (seller.notify_email && (seller.contact_email || seller.login_email)) {
+    if (seller.notify_email && (seller.contact_email || seller.login_email) && (await alertAllowed(c.env, sale.id))) {
       const mail = newInquiryEmail({ lang: seller.ui_lang, buyerName: name, items, panelUrl: `${c.env.APP_URL}/seller/inquiries/${id}` });
       c.executionCtx.waitUntil(sendEmail(c.env, { to: seller.contact_email || seller.login_email, ...mail }));
     }
@@ -197,6 +200,23 @@ export function publicRoutes(app) {
         const mail = paidReportEmail({ lang: seller.ui_lang, buyerName: inq.buyer_name, panelUrl: `${c.env.APP_URL}/seller/inquiries/${inq.id}` });
         c.executionCtx.waitUntil(sendEmail(c.env, { to: seller.contact_email || seller.login_email, ...mail }));
       }
+    }
+    return c.json({ ok: true });
+  });
+
+  // A buyer deletes their own request and contact details (privacy notice, ARCO cancellation).
+  app.post('/api/r/:token/delete', async (c) => {
+    const found = await byToken(c.env, c.req.param('token'));
+    if (!found) return err(c, 'not_found', 404);
+    const { inq, seller } = found;
+    await c.env.DB.batch([
+      c.env.DB.prepare("UPDATE items SET status = 'available', hold_inquiry_id = NULL WHERE hold_inquiry_id = ? AND status = 'hold'").bind(inq.id),
+      c.env.DB.prepare("UPDATE items SET hold_inquiry_id = NULL WHERE hold_inquiry_id = ?").bind(inq.id),
+      c.env.DB.prepare('DELETE FROM inquiries WHERE id = ?').bind(inq.id),
+    ]);
+    if (seller.notify_email && (seller.contact_email || seller.login_email)) {
+      const mail = buyerDeletedEmail({ lang: seller.ui_lang, buyerName: inq.buyer_name });
+      c.executionCtx.waitUntil(sendEmail(c.env, { to: seller.contact_email || seller.login_email, ...mail }));
     }
     return c.json({ ok: true });
   });

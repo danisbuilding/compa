@@ -3,6 +3,7 @@ import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { randomId, sha256, addMinutes, addDays, now, cleanEmail, slugify, LANGS, METHODS, err } from './util.js';
 import { sendEmail } from './services.js';
 import { loginEmail } from './messages.js';
+import { ipHash, signInBlocked } from './limits.js';
 
 const COOKIE = 'compa_s';
 
@@ -16,10 +17,13 @@ export function authRoutes(app) {
     const recent = await c.env.DB.prepare("SELECT count(*) AS n FROM login_tokens WHERE email = ? AND created_at > ?")
       .bind(email, addMinutes(-15)).first();
     if ((recent?.n || 0) >= 5) return err(c, 'too_many', 429);
+    const ip = await ipHash(c);
+    const blocked = await signInBlocked(c.env, ip);
+    if (blocked) return err(c, blocked, 429);
 
     const token = randomId(32);
-    await c.env.DB.prepare('INSERT INTO login_tokens (email, token_hash, expires_at) VALUES (?, ?, ?)')
-      .bind(email, await sha256(token), addMinutes(30)).run();
+    await c.env.DB.prepare('INSERT INTO login_tokens (email, token_hash, expires_at, ip_hash) VALUES (?, ?, ?, ?)')
+      .bind(email, await sha256(token), addMinutes(30), ip).run();
     const link = `${c.env.APP_URL}/api/auth/verify?token=${encodeURIComponent(token)}&lang=${lang}`;
 
     if (c.env.DEV_SHOW_LINKS === 'true') return c.json({ ok: true, devLink: link });

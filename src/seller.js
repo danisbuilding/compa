@@ -1,9 +1,11 @@
 // Seller API: profile, sale settings, payment methods, pieces, photos, availability, inquiries, Stripe.
+import { deleteCookie } from 'hono/cookie';
 import { requireSeller } from './auth.js';
 import { randomId, now, str, int, err, cleanEmail, normalizePhone, slugify, parseJSON, METHODS, PARTS, LANGS, waLink, mailLink, todayCDMX, fulfilmentOf, THEMES, PRICE_CURRENCIES, PRICE_CURRENCIES_ON } from './util.js';
 import { translate } from './services.js';
 import { releaseMessage } from './messages.js';
 import { createAccount, onboardingLink, getAccount, STRIPE_COUNTRIES } from './stripe.js';
+import { sealDetails, openDetails, isEncrypted, canEncrypt, SECRET_FIELDS, mask, isMasked } from './crypto.js';
 
 export const photoUrl = (key) => `/p/${key}`;
 export const MAX_PHOTOS = 4; // per piece; the first is the main photo
@@ -23,12 +25,30 @@ export function publicSeller(seller) {
   return { name: seller.name, channel: seller.primary_channel };
 }
 
+// Full details (decrypted). Plain-JSON rows left from before encryption are sealed on the way past.
 async function paymentMethods(env, sellerId) {
   const rows = (await env.DB.prepare('SELECT method, enabled, details FROM payment_methods WHERE seller_id = ?').bind(sellerId).all()).results;
   const out = {};
+  const reseal = [];
   for (const m of METHODS) out[m] = { enabled: false, details: {} };
-  for (const r of rows) out[r.method] = { enabled: !!r.enabled, details: parseJSON(r.details, {}) };
+  for (const r of rows) {
+    const details = await openDetails(env, r.details);
+    out[r.method] = { enabled: !!r.enabled, details };
+    if (canEncrypt(env) && !isEncrypted(r.details) && Object.values(details).some(Boolean)) {
+      reseal.push(env.DB.prepare('UPDATE payment_methods SET details = ? WHERE seller_id = ? AND method = ?').bind(await sealDetails(env, details), sellerId, r.method));
+    }
+  }
+  if (reseal.length) await env.DB.batch(reseal);
   return out;
+}
+
+// The seller's own view: account and card numbers show only their last four digits.
+async function sellerPaymentMethods(env, sellerId) {
+  const pm = await paymentMethods(env, sellerId);
+  for (const [m, fields] of Object.entries(SECRET_FIELDS)) {
+    for (const f of fields) if (pm[m].details[f]) pm[m].details = { ...pm[m].details, [f]: mask(pm[m].details[f]) };
+  }
+  return pm;
 }
 
 export async function inquiryItems(env, inquiryId) {
@@ -79,7 +99,7 @@ export function sellerRoutes(app) {
         stripe_connected: !!seller.stripe_account_id, stripe_ready: !!seller.stripe_ready,
       },
       sale,
-      payments: await paymentMethods(c.env, seller.id),
+      payments: await sellerPaymentMethods(c.env, seller.id),
       counts,
       saleUrl: `${c.env.APP_URL}/s/${sale.slug}`,
       priceCurrencies: { all: PRICE_CURRENCIES, on: PRICE_CURRENCIES_ON },
@@ -132,8 +152,10 @@ export function sellerRoutes(app) {
     const area = 'pickup_area' in b ? str(b.pickup_area, 80) : sale.pickup_area;
     const address = 'pickup_address' in b ? str(b.pickup_address, 200) : sale.pickup_address;
     const theme = THEMES.includes(b.theme) ? b.theme : sale.theme;
-    await c.env.DB.prepare('UPDATE sales SET slug = ?, title_en = ?, title_es = ?, title_auto = ?, default_lang = ?, status = ?, delivery_enabled = ?, own_delivery_enabled = ?, pickup_area = ?, pickup_address = ?, theme = ? WHERE id = ?')
-      .bind(slug, titleEn, titleEs, auto, lang, status, delivery, own, area, address, theme, sale.id).run();
+    // closed_at starts the 12-month clock in the privacy notice; reopening stops it.
+    const closedAt = status === 'closed' ? sale.closed_at || now() : null;
+    await c.env.DB.prepare('UPDATE sales SET slug = ?, title_en = ?, title_es = ?, title_auto = ?, default_lang = ?, status = ?, delivery_enabled = ?, own_delivery_enabled = ?, pickup_area = ?, pickup_address = ?, theme = ?, closed_at = ? WHERE id = ?')
+      .bind(slug, titleEn, titleEs, auto, lang, status, delivery, own, area, address, theme, closedAt, sale.id).run();
     return c.json({ ok: true, slug, title_en: titleEn, title_es: titleEs });
   });
 
@@ -141,20 +163,25 @@ export function sellerRoutes(app) {
     const s = c.get('seller');
     const b = await c.req.json().catch(() => ({}));
     const stmts = [];
+    const current = await paymentMethods(c.env, s.id);
     for (const m of METHODS) {
       if (!b[m]) continue;
       const enabled = !!b[m].enabled;
       if (m === 'card' && enabled && !s.stripe_ready) return err(c, 'stripe_not_ready');
       const details = {};
-      for (const f of DETAIL_FIELDS[m]) details[f] = str(b[m].details?.[f], 120);
+      for (const f of DETAIL_FIELDS[m]) {
+        const v = str(b[m].details?.[f], 120);
+        // A masked value ("•••• 1234") means the seller didn't change it: keep what's stored.
+        details[f] = isMasked(v) ? current[m].details[f] || '' : v;
+      }
       if (m === 'spei' && enabled && !/^\d{18}$/.test(details.clabe.replace(/\s/g, ''))) return err(c, 'invalid_clabe');
       if (m === 'debit_card' && enabled && !/^\d{16}$/.test(details.number.replace(/\s/g, ''))) return err(c, 'invalid_card_number');
       if (['venmo', 'zelle', 'paypal', 'wise'].includes(m) && enabled && !Object.values(details).some(Boolean)) return err(c, 'details_required');
       stmts.push(c.env.DB.prepare('INSERT OR REPLACE INTO payment_methods (seller_id, method, enabled, details) VALUES (?, ?, ?, ?)')
-        .bind(s.id, m, enabled ? 1 : 0, JSON.stringify(details)));
+        .bind(s.id, m, enabled ? 1 : 0, await sealDetails(c.env, details)));
     }
     if (stmts.length) await c.env.DB.batch(stmts);
-    return c.json({ ok: true, payments: await paymentMethods(c.env, s.id) });
+    return c.json({ ok: true, payments: await sellerPaymentMethods(c.env, s.id) });
   });
 
   // ---- Pieces
@@ -409,6 +436,31 @@ export function sellerRoutes(app) {
     const b = await c.req.json().catch(() => ({}));
     await c.env.DB.prepare('UPDATE inquiries SET seller_note = ? WHERE id = ?').bind(str(b.note, 1000), inq.id).run();
     return c.json({ ok: true });
+  });
+
+  // ---- Delete account: everything Tamero holds for this seller, photos included.
+  // Her own Stripe account stays hers; Tamero only forgets the link to it.
+  app.post('/api/me/delete', async (c) => {
+    const s = c.get('seller');
+    const sale = c.get('sale');
+    const b = await c.req.json().catch(() => ({}));
+    if (b.confirm !== true) return err(c, 'confirm_required');
+    const sales = (await c.env.DB.prepare('SELECT id FROM sales WHERE seller_id = ?').bind(s.id).all()).results;
+    for (const { id } of sales) {
+      let cursor;
+      do {
+        const page = await c.env.PHOTOS.list({ prefix: `${id}/`, cursor, limit: 1000 });
+        if (page.objects.length) await c.env.PHOTOS.delete(page.objects.map((o) => o.key));
+        cursor = page.truncated ? page.cursor : undefined;
+      } while (cursor);
+    }
+    await c.env.DB.batch([
+      c.env.DB.prepare('DELETE FROM login_tokens WHERE email = ?').bind(s.login_email),
+      c.env.DB.prepare('DELETE FROM sessions WHERE seller_id = ?').bind(s.id),
+      c.env.DB.prepare('DELETE FROM sellers WHERE id = ?').bind(s.id), // cascades to sales, pieces, photos, requests, payment details
+    ]);
+    deleteCookie(c, 'compa_s', { path: '/' });
+    return c.json({ ok: true, sale: sale?.slug });
   });
 
   // ---- Stripe (seller's own account)

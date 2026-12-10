@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n, useStartLang } from '../i18n.jsx';
-import { api, Icon, LangSwitch, Link, navigate, Brand } from '../lib.jsx';
+import { api, Icon, LangSwitch, Link, navigate, Brand, Toast, useToast } from '../lib.jsx';
 import { SignInWindow } from './SignIn.jsx';
 import { useMoney } from '../money.jsx';
 
@@ -33,6 +33,10 @@ function useRotation(n) {
 
 export default function Home() {
   const { t } = useI18n();
+  const [toast, setToast] = useToast();
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has('deleted')) setToast(t('home.deleted'));
+  }, []);
   const { local } = useMoney();
   useStartLang('en');
   const now = useRotation(HERO.length);
@@ -93,6 +97,7 @@ export default function Home() {
       <Footer />
       {demo !== null && <DemoWindow item={demo} onClose={() => setDemo(null)} />}
       {signin && <SignInWindow mode={signin} photo={u(HERO[0].id, 900)} onClose={() => setSignin(null)} />}
+      <Toast text={toast} />
     </main>
   );
 }

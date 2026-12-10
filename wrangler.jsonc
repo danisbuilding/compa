@@ -15,6 +15,9 @@
   ],
   "workers_dev": true,
 
+  // Daily privacy clean-up (src/retention.js), 09:17 UTC.
+  "triggers": { "crons": ["17 9 * * *"] },
+
   // Front end built by Vite into ./dist; the Worker answers /api/* and
   // sale/request pages first (for link-preview tags), assets serve the rest.
   "assets": {

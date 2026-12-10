@@ -80,3 +80,13 @@ export function paidReportEmail({ lang, buyerName, panelUrl }) {
     text: (es ? 'Revisa tu cuenta y márcalo como pagado:\n\n' : 'Check your account and mark it paid:\n\n') + panelUrl,
   };
 }
+
+export function buyerDeletedEmail({ lang, buyerName }) {
+  const es = lang === 'es';
+  return {
+    subject: es ? `${buyerName} borró su solicitud` : `${buyerName} deleted their request`,
+    text: es
+      ? 'Borró su solicitud y sus datos de contacto en Tamero. Las piezas que tenías apartadas para esa persona volvieron a estar disponibles.'
+      : 'They deleted their request and contact details on Tamero. Any pieces you had on hold for them are available again.',
+  };
+}

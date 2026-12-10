@@ -79,6 +79,17 @@ export default function Settings() {
       const r = await api('/api/stripe/onboard', { method: 'POST', body: { country } });
       location.href = r.url;
     }, t('settings.stripeOpening'));
+  const [delAsk, setDelAsk] = useState(false);
+  async function deleteAccount() {
+    setBusy('delete');
+    try {
+      await api('/api/me/delete', { method: 'POST', body: { confirm: true } });
+      location.replace('/?deleted=1'); // full reload: nothing of the account stays in memory
+    } catch (e) {
+      setToast(errorText(t, e));
+      setBusy('');
+    }
+  }
   const logout = async () => {
     await api('/api/auth/logout', { method: 'POST' }).catch(() => {});
     navigate('/');
@@ -211,6 +222,7 @@ export default function Settings() {
                     placeholder={t(`field.${m}.${f}`)}
                     inputMode={mode}
                     value={pay[m].details[f] || ''}
+                    onFocus={(e) => String(e.target.value).startsWith('••••') && e.target.select()}
                     onChange={(e) => setD(m, f, e.target.value)}
                   />
                 ))}
@@ -224,6 +236,24 @@ export default function Settings() {
       <div className="block">
         <p className="muted small">{t('settings.signedInAs', { email: s.login_email })}</p>
         <button className="link" onClick={logout}>{t('settings.logout')}</button>
+      </div>
+
+      <div className="block">
+        <h2 className="eyebrow">{t('settings.deleteTitle')}</h2>
+        {delAsk ? (
+          <>
+            <p className="small">{t('settings.deleteAsk')}</p>
+            <div className="row gap">
+              <button className="btn small danger" onClick={deleteAccount} disabled={busy === 'delete'}>{t('settings.deleteYes')}</button>
+              <button className="btn small ghost" onClick={() => setDelAsk(false)} disabled={busy === 'delete'}>{t('cancel')}</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="muted small">{t('settings.deleteHint')}</p>
+            <button className="link" onClick={() => setDelAsk(true)}>{t('settings.deleteAccount')}</button>
+          </>
+        )}
       </div>
       <Toast text={toast} />
     </section>

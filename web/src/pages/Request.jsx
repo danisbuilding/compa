@@ -12,6 +12,7 @@ export default function Request({ token }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useToast();
+  const [del, setDel] = useState(''); // '', 'ask', 'done'
   const load = () => api(`/api/r/${token}`).then(setD).catch((e) => setError(e.code));
   useEffect(() => {
     load();
@@ -26,6 +27,7 @@ export default function Request({ token }) {
     return () => clearTimeout(id);
   }, [d]);
 
+  if (del === 'done') return <main className="narrow"><header className="bar"><Brand /><LangSwitch /></header><p className="card-pad">{t('req.deleted')}</p></main>;
   if (error) return <main className="narrow"><p className="card-pad">{t('req.notFound')}</p></main>;
   if (!d) return <Loading />;
   const inq = d.inquiry;
@@ -62,6 +64,16 @@ export default function Request({ token }) {
     setBusy(false);
   }
   const copy = async (s) => setToast((await copyText(s)) ? t('copied') : s);
+  async function deleteRequest() {
+    setBusy(true);
+    try {
+      await api(`/api/r/${token}/delete`, { method: 'POST' });
+      setDel('done');
+    } catch (e) {
+      setToast(errorText(t, e));
+      setBusy(false);
+    }
+  }
 
   return (
     <main className="narrow request">
@@ -160,6 +172,18 @@ export default function Request({ token }) {
           </a>
         )}
         <a className="link small center" href={`/s/${d.sale.slug}`}>{t('req.backToSale')}</a>
+
+        {del === 'ask' ? (
+          <div className="pay-box">
+            <p className="small">{t('req.deleteAsk', { name: sellerName })}</p>
+            <div className="row gap">
+              <button className="btn small" onClick={deleteRequest} disabled={busy}>{t('req.deleteYes')}</button>
+              <button className="btn small ghost" onClick={() => setDel('')} disabled={busy}>{t('cancel')}</button>
+            </div>
+          </div>
+        ) : (
+          <button className="link small center muted" onClick={() => setDel('ask')}>{t('req.delete')}</button>
+        )}
       </section>
       <Toast text={toast} />
     </main>
