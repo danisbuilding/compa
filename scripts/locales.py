@@ -308,7 +308,8 @@ S = {
  # homepage sections (Dec 14 2026, doc https://claude.ai/artifact/4B4x1cRL4g7v1rEx5GsjUr)
  "home.free": ["Your first sale page is free. Buyers don’t need an app or an account.", "Tu primera página de venta es gratis. Tus compradores no necesitan app ni cuenta."],
  "home.who.title": ["Presented as beautifully as it was made.", "Tan bien presentada como fue hecha."],
- "home.who.body": ["High-quality items deserve better than a grainy photo sent as an attachment. Tamero gives your pieces the quiet setting of a gallery, with room for a story, so buyers understand what an item is worth.", "Las piezas de calidad merecen algo mejor que una foto pixeleada enviada como adjunto. Tamero le da a tus piezas el ambiente sereno de una galería, con espacio para su historia, para que el comprador entienda lo que vale."],
+ "home.who.lead": ["High-quality items deserve better than a grainy photo sent as an attachment.", "Las piezas de calidad merecen algo mejor que una foto pixeleada enviada como adjunto."],
+ "home.who.body": ["Tamero gives your pieces the quiet setting of a gallery, with room for a story, so buyers understand what an item is worth.", "Tamero le da a tus piezas el ambiente sereno de una galería, con espacio para su historia, para que el comprador entienda lo que vale."],
  "home.who.time": ["And no more back-and-forth.", "Y sin tanto mensaje."],
  "home.who.timeBody": ["Payment, dates and pickup are on the page before anyone asks, for when you’re moving or clearing out and short on time.", "Formas de pago, fechas y cómo recoger ya están en la página antes de que alguien pregunte. Para cuando te estás mudando o sacando cosas y no tienes tiempo."],
  "home.how.title": ["Ready to share in minutes.", "Listo para compartir en minutos."],

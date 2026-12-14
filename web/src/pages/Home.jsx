@@ -172,8 +172,8 @@ function Promises({ onDemo }) {
       text: (
         <>
           <h2 className="hs-title">{t('home.who.title')}</h2>
-          <p>{t('home.who.body')}</p>
-          <p><strong>{t('home.who.time')}</strong> {t('home.who.timeBody')}</p>
+          <p><strong>{t('home.who.lead')}</strong><br />{t('home.who.body')}</p>
+          <p><strong>{t('home.who.time')}</strong><br />{t('home.who.timeBody')}</p>
         </>
       ),
     },
