@@ -319,7 +319,7 @@ S = {
  "home.how.s2b": ["Post your catalog in your groups; it looks good in WhatsApp.", "Publica tu catálogo en tus grupos; se ve bien en WhatsApp."],
  "home.how.s3": ["Choose who buys.", "Tú eliges a quién venderle."],
  "home.how.s3b": ["Requests come to you. Hold pieces, share how to pay, mark them sold.", "Las solicitudes te llegan a ti. Aparta piezas, comparte cómo pagarte y márcalas como vendidas."],
- "home.how.private": ["Buyers only see what you choose to share. Payment details and your address stay private until you send them to the buyer you pick.", "Los compradores solo ven lo que tú decides compartir. Tus datos de pago y tu dirección se quedan privados hasta que se los mandas a quien elijas."],
+ "home.how.private": ["Buyers only see what you choose to share.", "Los compradores solo ven lo que tú decides compartir."],
  "home.sides.title": ["Simple. Powerful. Beautiful.", "Sencillo. Potente. Hermoso."],
  "home.sides.buyerView": ["What buyers see", "Lo que ve el comprador"],
  "home.sides.sellerView": ["What you see", "Lo que ves tú"],
