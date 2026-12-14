@@ -217,7 +217,7 @@ select { width: auto; }
 .framed.screen img { object-position: top; }
 .promise-who .promise-pic { width: 100%; display: grid; grid-template-columns: 46% 1fr; gap: 16px; align-items: end; }
 .listing { display: grid; gap: 12px; }
-.listing-price { margin: 0; font-family: var(--serif); font-size: 20px; color: var(--ink); }
+.listing-price { margin: 0; font-size: 19px; font-weight: 500; color: var(--ink); white-space: nowrap; }
 .listing-actions { display: flex; gap: 8px; align-items: center; }
 .listing-actions .btn { flex: 1; padding: 0 10px; min-width: 0; }
 .listing-save { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: #fff; color: var(--btn); display: grid; place-items: center; padding: 0; }

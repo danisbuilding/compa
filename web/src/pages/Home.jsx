@@ -161,7 +161,7 @@ function Promises({ onDemo }) {
           <span className="framed"><img src="/home/vase.jpg" alt="" loading="lazy" /></span>
           <div className="listing">
             <p className="placard"><span>{t('home.p1.piece')}</span>{t('home.p1.note')}</p>
-            <p className="listing-price">{local(2400)}</p>
+            <p className="listing-price">{local(1200)}</p>
             <div className="listing-actions">
               <button type="button" className="btn small" onClick={onDemo}>{t('sale.interested')}</button>
               <button type="button" className="listing-save" aria-label={t('sale.save')} aria-pressed={saved} onClick={() => setSaved((v) => !v)}><Icon name="heart" size={18} fill={saved ? 'currentColor' : 'none'} /></button>
