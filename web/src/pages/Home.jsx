@@ -118,7 +118,7 @@ function Sections() {
   const faq = [1, 2, 3, 4];
   return (
     <>
-      <Promises />
+      <Promises onDemo={() => setDemo('')} />
       <section className="hs hs-how">
         <h2 className="hs-title">{t('home.how.title')}</h2>
         <ol className="hs-steps">
@@ -146,8 +146,10 @@ function Sections() {
 // Three promises in one carousel: each slide pairs a picture (a framed piece with its
 // placard, or a crop of the real buyer screens in web/public/home) with its copy.
 const SLIDE_EVERY = 8000;
-function Promises() {
+function Promises({ onDemo }) {
   const { t, lang } = useI18n();
+  const { local } = useMoney();
+  const [saved, setSaved] = useState(false);
   const track = useRef();
   const [at, setAt] = useState(0);
   const auto = useRef(true);
@@ -157,7 +159,14 @@ function Promises() {
       pic: (
         <>
           <span className="framed"><img src="/home/vase.jpg" alt="" loading="lazy" /></span>
-          <p className="placard"><span>{t('home.p1.piece')}</span>{t('home.p1.note')}</p>
+          <div className="listing">
+            <p className="placard"><span>{t('home.p1.piece')}</span>{t('home.p1.note')}</p>
+            <p className="listing-price">{local(2400)}</p>
+            <div className="listing-actions">
+              <button type="button" className="btn small" onClick={onDemo}>{t('sale.interested')}</button>
+              <button type="button" className="listing-save" aria-label={t('sale.save')} aria-pressed={saved} onClick={() => setSaved((v) => !v)}><Icon name="heart" size={18} fill={saved ? 'currentColor' : 'none'} /></button>
+            </div>
+          </div>
         </>
       ),
       text: (
