@@ -6,10 +6,17 @@ import { translate } from './services.js';
 import { releaseMessage } from './messages.js';
 import { createAccount, onboardingLink, getAccount, STRIPE_COUNTRIES } from './stripe.js';
 import { logActivity } from './gossip.js';
+import { planState, startTrialIfNeeded, MAX_SALES } from './billing.js';
 import { sealDetails, openDetails, isEncrypted, canEncrypt, SECRET_FIELDS, mask, isMasked } from './crypto.js';
 
 export const photoUrl = (key) => `/p/${key}`;
 export const MAX_PHOTOS = 4; // per piece; the first is the main photo
+
+async function salesOf(env, sellerId) {
+  return (await env.DB.prepare(
+    "SELECT sales.id, sales.slug, sales.title_en, sales.title_es, sales.status, sales.created_at, (SELECT count(*) FROM items WHERE items.sale_id = sales.id) AS items, (SELECT count(*) FROM inquiries WHERE inquiries.sale_id = sales.id AND inquiries.status = 'new') AS new_inquiries FROM sales WHERE seller_id = ? ORDER BY created_at"
+  ).bind(sellerId).all()).results;
+}
 
 export async function itemsWithPhotos(env, saleId, where = '') {
   const items = (await env.DB.prepare(`SELECT * FROM items WHERE sale_id = ? ${where} ORDER BY sort, created_at`).bind(saleId).all()).results;
@@ -78,6 +85,8 @@ export function sellerRoutes(app) {
   app.use('/api/me/*', requireSeller);
   app.use('/api/me', requireSeller);
   app.use('/api/sale', requireSeller);
+  app.use('/api/sales', requireSeller);
+  app.use('/api/sales/*', requireSeller);
   app.use('/api/items/*', requireSeller);
   app.use('/api/items', requireSeller);
   app.use('/api/photos/*', requireSeller);
@@ -104,7 +113,43 @@ export function sellerRoutes(app) {
       counts,
       saleUrl: `${c.env.APP_URL}/s/${sale.slug}`,
       priceCurrencies: { all: PRICE_CURRENCIES, on: PRICE_CURRENCIES_ON },
+      plan: planState(c.env, seller),
+      sales: await salesOf(c.env, seller.id),
     });
+  });
+
+  // An account's sales (up to MAX_SALES); every other seller route works on the one picked.
+  app.get('/api/sales', async (c) => c.json({ sales: await salesOf(c.env, c.get('seller').id), current: c.get('sale').id, max: MAX_SALES }));
+
+  app.post('/api/sales', async (c) => {
+    const seller = c.get('seller');
+    const from = c.get('sale');
+    const n = (await c.env.DB.prepare('SELECT count(*) AS n FROM sales WHERE seller_id = ?').bind(seller.id).first()).n;
+    if (n >= MAX_SALES) return err(c, 'sales_limit');
+    const b = await c.req.json().catch(() => ({}));
+    const lang = LANGS.includes(b.lang) ? b.lang : from.default_lang;
+    const base = slugify(seller.name || seller.login_email.split('@')[0]) || 'venta';
+    let slug;
+    for (let i = 0; i < 5 && !slug; i++) {
+      const s2 = `${base}-${randomId(3).toLowerCase().replace(/[^a-z0-9]/g, 'x')}`;
+      if (!(await c.env.DB.prepare('SELECT id FROM sales WHERE slug = ?').bind(s2).first())) slug = s2;
+    }
+    const id = randomId();
+    await c.env.DB.batch([
+      c.env.DB.prepare('INSERT INTO sales (id, seller_id, slug, title_en, title_es, default_lang, delivery_enabled, own_delivery_enabled, pickup_area, pickup_address, theme) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, seller.id, slug, `Sale ${n + 1}`, `Venta ${n + 1}`, lang, from.delivery_enabled, from.own_delivery_enabled, from.pickup_area, from.pickup_address, from.theme),
+      c.env.DB.prepare('UPDATE sellers SET current_sale_id = ? WHERE id = ?').bind(id, seller.id),
+    ]);
+    logActivity(c, 'sale_created', { sellerId: seller.id, ref: id });
+    return c.json({ ok: true, id, slug });
+  });
+
+  app.post('/api/sales/:id/select', async (c) => {
+    const seller = c.get('seller');
+    const sale = await c.env.DB.prepare('SELECT id FROM sales WHERE id = ? AND seller_id = ?').bind(c.req.param('id'), seller.id).first();
+    if (!sale) return err(c, 'not_found', 404);
+    await c.env.DB.prepare('UPDATE sellers SET current_sale_id = ? WHERE id = ?').bind(sale.id, seller.id).run();
+    return c.json({ ok: true });
   });
 
   app.put('/api/me', async (c) => {
@@ -158,6 +203,7 @@ export function sellerRoutes(app) {
     await c.env.DB.prepare('UPDATE sales SET slug = ?, title_en = ?, title_es = ?, title_auto = ?, default_lang = ?, status = ?, delivery_enabled = ?, own_delivery_enabled = ?, pickup_area = ?, pickup_address = ?, theme = ?, closed_at = ? WHERE id = ?')
       .bind(slug, titleEn, titleEs, auto, lang, status, delivery, own, area, address, theme, closedAt, sale.id).run();
     if (status !== sale.status && (status === 'live' || status === 'closed')) logActivity(c, `sale_${status}`, { sellerId: sale.seller_id, ref: sale.id });
+    if (status === 'live') await startTrialIfNeeded(c.env, c.get('seller'));
     return c.json({ ok: true, slug, title_en: titleEn, title_es: titleEs });
   });
 
@@ -352,8 +398,16 @@ export function sellerRoutes(app) {
     });
   });
 
+  // A request from any of the seller's sales; opening one from another sale (say, from an
+  // alert email) switches the seller to that sale.
   async function ownInquiry(c) {
-    return c.env.DB.prepare('SELECT * FROM inquiries WHERE id = ? AND sale_id = ?').bind(c.req.param('id'), c.get('sale').id).first();
+    const inq = await c.env.DB.prepare('SELECT inquiries.* FROM inquiries JOIN sales ON sales.id = inquiries.sale_id WHERE inquiries.id = ? AND sales.seller_id = ?')
+      .bind(c.req.param('id'), c.get('seller').id).first();
+    if (inq && inq.sale_id !== c.get('sale').id) {
+      await c.env.DB.prepare('UPDATE sellers SET current_sale_id = ? WHERE id = ?').bind(inq.sale_id, c.get('seller').id).run();
+      c.set('sale', await c.env.DB.prepare('SELECT * FROM sales WHERE id = ?').bind(inq.sale_id).first());
+    }
+    return inq;
   }
 
   app.get('/api/inquiries/:id', async (c) => {

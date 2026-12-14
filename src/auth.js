@@ -83,7 +83,9 @@ export async function requireSeller(c, next) {
     'SELECT sellers.* FROM sessions JOIN sellers ON sellers.id = sessions.seller_id WHERE sessions.token_hash = ? AND sessions.expires_at > ?'
   ).bind(await sha256(s), now()).first();
   if (!row) return err(c, 'signed_out', 401);
-  const sale = await c.env.DB.prepare('SELECT * FROM sales WHERE seller_id = ? ORDER BY created_at LIMIT 1').bind(row.id).first();
+  // The sale the seller is working on: the one they picked, else their first.
+  const sale = (row.current_sale_id && await c.env.DB.prepare('SELECT * FROM sales WHERE id = ? AND seller_id = ?').bind(row.current_sale_id, row.id).first())
+    || await c.env.DB.prepare('SELECT * FROM sales WHERE seller_id = ? ORDER BY created_at LIMIT 1').bind(row.id).first();
   c.set('seller', row);
   c.set('sale', sale);
   await next();

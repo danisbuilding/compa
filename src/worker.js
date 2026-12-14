@@ -7,6 +7,7 @@ import { publicRoutes, salePreview } from './public.js';
 import { demoRoutes } from './demo.js';
 import { fmtMXN } from './util.js';
 import { purgeOldData } from './retention.js';
+import { billingRoutes, trialReminders } from './billing.js';
 import { GOSSIP_HOST, serveGossip, hitRoute, countRequest } from './gossip.js';
 
 const app = new Hono();
@@ -43,6 +44,7 @@ app.get('/api/health', async (c) => {
 
 authRoutes(app);
 sellerRoutes(app);
+billingRoutes(app);
 demoRoutes(app); // before publicRoutes so /api/s/demo and /api/r/demo match first
 publicRoutes(app);
 
@@ -123,6 +125,6 @@ export default {
   },
   // Daily (wrangler.jsonc triggers): delete data the privacy notice says we no longer keep.
   scheduled(event, env, ctx) {
-    ctx.waitUntil(purgeOldData(env));
+    ctx.waitUntil(purgeOldData(env).then(() => trialReminders(env)));
   },
 };

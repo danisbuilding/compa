@@ -233,6 +233,8 @@ export default function Settings() {
         <button className="btn" onClick={savePay} disabled={busy === 'pay'}>{t('settings.savePayments')}</button>
       </div>
 
+      {me.plan?.billing && <PlanBlock plan={me.plan} />}
+
       <div className="block">
         <p className="muted small">{t('settings.signedInAs', { email: s.login_email })}</p>
         <button className="link" onClick={logout}>{t('settings.logout')}</button>
@@ -257,5 +259,45 @@ export default function Settings() {
       </div>
       <Toast text={toast} />
     </section>
+  );
+}
+
+// The yearly plan: where the account stands, and Stripe Checkout (Managed Payments) or the
+// customer page to change it. Shown only once billing is on.
+function PlanBlock({ plan }) {
+  const { t, lang } = useI18n();
+  const { query } = useLocation();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const date = (iso) => new Date(iso).toLocaleDateString(lang === 'es' ? 'es-MX' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+  const days = plan.trialEnds ? Math.max(0, Math.ceil((Date.parse(plan.trialEnds) - Date.now()) / 86400000)) : 0;
+  const go = async (path) => {
+    setBusy(true);
+    setError('');
+    try {
+      const r = await api(path, { method: 'POST' });
+      location.href = r.url;
+    } catch (e) {
+      setError(errorText(t, e));
+      setBusy(false);
+    }
+  };
+  let line;
+  if (plan.state === 'comp') line = t('plan.comp');
+  else if (plan.state === 'paid') line = t(plan.renews ? 'plan.paidRenews' : 'plan.paidEnds', { date: date(plan.paidUntil) });
+  else if (plan.state === 'trial') line = t('plan.trialLeft', { n: days });
+  else if (plan.state === 'not_started') line = t('plan.notStarted');
+  else line = t('plan.pausedBanner');
+  const paidUp = plan.state === 'paid' || plan.state === 'comp';
+  return (
+    <div className="block" id="plan">
+      <h2 className="eyebrow">{t('plan.title')}</h2>
+      {query.get('plan') === 'paid' && <p className="note ok">{t('plan.thanks')}</p>}
+      <p className="small">{line}</p>
+      <p className="muted small">{t('plan.terms')}</p>
+      {!paidUp && <button className="btn" onClick={() => go('/api/billing/checkout')} disabled={busy}>{t('plan.start')}</button>}
+      {plan.state === 'paid' && <button className="link" onClick={() => go('/api/billing/portal')} disabled={busy}>{t('plan.manage')}</button>}
+      {error && <p className="error">{error}</p>}
+    </div>
   );
 }

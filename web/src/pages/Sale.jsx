@@ -226,8 +226,8 @@ function SaleMessage({ code }) {
     <main className="narrow">
       <header className="bar"><Brand /><LangSwitch /></header>
       <section className="card-pad">
-        <h1 className="h1">{t(code === 'closed' ? 'sale.closed' : 'sale.notFound')}</h1>
-        <p className="muted">{t('sale.notFoundBody')}</p>
+        <h1 className="h1">{t(code === 'closed' ? 'sale.closed' : code === 'paused' ? 'sale.paused' : 'sale.notFound')}</h1>
+        <p className="muted">{t(code === 'paused' ? 'sale.pausedBody' : 'sale.notFoundBody')}</p>
       </section>
     </main>
   );

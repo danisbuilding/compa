@@ -318,6 +318,12 @@ select { width: auto; }
 .tabs { display: flex; gap: 22px; max-width: 720px; margin: 0 auto; padding: 0 20px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .tabs a { padding: 12px 0; text-decoration: none; color: var(--faint); font-size: 14.5px; font-weight: 500; white-space: nowrap; border-bottom: 2px solid transparent; }
 .tabs a[aria-current='page'] { color: var(--ink); border-color: var(--btn); }
+.sale-switch { max-width: 1080px; width: 100%; margin: 0 auto; box-sizing: border-box; padding: 0 20px 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sale-pick select { font-family: var(--serif); font-size: 16px; border: 1px solid var(--border); border-radius: 12px; padding: 8px 32px 8px 12px; background: #fff; max-width: 70vw; }
+.sale-switch .error { width: 100%; }
+.plan-banner { max-width: 1040px; margin: 0 auto 8px; box-sizing: border-box; width: calc(100% - 40px); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--sand-line); border-radius: 14px; }
+.plan-banner p { margin: 0; }
+.plan-banner.off { border-color: var(--btn); }
 .share-card { border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 14px; }
 .stats div { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
@@ -590,3 +596,4 @@ select { width: auto; }
 .price-row { display: flex; gap: 8px; }
 .price-row input { flex: 1; min-width: 0; }
 .price-row select { width: auto; flex: 0 0 auto; padding-right: 28px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

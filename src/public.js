@@ -7,6 +7,7 @@ import { mxnUsd, sendEmail, fxRates, CURRENCIES } from './services.js';
 import { buyerMessage, newInquiryEmail, paidReportEmail, buyerDeletedEmail } from './messages.js';
 import { ipHash, requestBlocked, alertAllowed } from './limits.js';
 import { createCheckout, expireCheckout, verifyWebhook } from './stripe.js';
+import { planState } from './billing.js';
 
 async function saleBySlug(env, slug) {
   const sale = await env.DB.prepare('SELECT * FROM sales WHERE slug = ?').bind(slug).first();
@@ -51,6 +52,9 @@ export function publicRoutes(app) {
     const { sale, seller } = found;
     const isOwner = (await currentSellerId(c)) === seller.id;
     if (sale.status !== 'live' && !isOwner) return err(c, sale.status === 'closed' ? 'closed' : 'not_live', 404);
+    // After the free week (or a lapsed plan) the sale is paused: buyers see a notice, the owner still sees it.
+    const paused = !planState(c.env, seller).active;
+    if (paused && !isOwner) return err(c, 'paused', 404);
     const [items, slots, pm, fx] = await Promise.all([
       itemsWithPhotos(c.env, sale.id),
       c.env.DB.prepare('SELECT date, part FROM availability WHERE sale_id = ? AND date >= ? ORDER BY date').bind(sale.id, todayCDMX()).all(),
@@ -69,6 +73,7 @@ export function publicRoutes(app) {
       usdMethods: USD_METHODS,
       fx,
       preview: sale.status !== 'live',
+      paused,
     });
   });
 
@@ -76,6 +81,7 @@ export function publicRoutes(app) {
     const found = await saleBySlug(c.env, c.req.param('slug'));
     if (!found || found.sale.status !== 'live') return err(c, 'not_live', 404);
     const { sale, seller } = found;
+    if (!planState(c.env, seller).active) return err(c, 'paused', 404);
     const b = await c.req.json().catch(() => ({}));
     if (b.website) return c.json({ ok: true }); // honeypot
 

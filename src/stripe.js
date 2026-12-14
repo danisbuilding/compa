@@ -15,11 +15,12 @@ function form(obj, prefix = '', out = new URLSearchParams()) {
   return out;
 }
 
-export async function stripe(env, method, path, body, account) {
+export async function stripe(env, method, path, body, account, version) {
   const key = env.STRIPE_CONNECT_SECRET_KEY;
   if (!key) throw Object.assign(new Error('stripe_not_configured'), { code: 'stripe_not_configured' });
   const headers = { Authorization: `Bearer ${key}` };
   if (account) headers['Stripe-Account'] = account;
+  if (version) headers['Stripe-Version'] = version;
   if (body) headers['Content-Type'] = 'application/x-www-form-urlencoded';
   const res = await fetch(API + path, { method, headers, body: body ? form(body) : undefined });
   const data = await res.json();
