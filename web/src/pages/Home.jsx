@@ -121,11 +121,7 @@ function Sections() {
       <Promises onDemo={() => setDemo('')} />
       <section className="hs hs-how">
         <h2 className="hs-title">{t('home.how.title')}</h2>
-        <ol className="hs-steps">
-          {steps.map(([a, b], k) => (
-            <li key={a}><span className="hs-num" aria-hidden="true">{k + 1}</span><h3>{t(a)}</h3><p>{t(b)}</p></li>
-          ))}
-        </ol>
+        <HowFilm steps={steps} />
         <p className="hs-note">{t('home.how.private')}</p>
       </section>
       <section className="hs hs-faq">
@@ -140,6 +136,74 @@ function Sections() {
         </div>
       </section>
     </>
+  );
+}
+
+// How it works: a 15 s loop of the real seller screens (web/public/home/how-*.mp4, three
+// 5 s scenes, one per step) beside the steps. The step being shown is lit, its line fills as
+// its scene plays, and tapping a step jumps to its scene. Plays only while on screen; with
+// reduced motion it stays on the poster and a tap shows that step's frame.
+const SCENE = 5;
+function HowFilm({ steps }) {
+  const { t, lang } = useI18n();
+  const vid = useRef();
+  const lines = useRef([]);
+  const [step, setStep] = useState(0);
+  // Loaded as a blob so tapping a step can seek even where the host doesn't answer range requests.
+  const [src, setSrc] = useState(null);
+  useEffect(() => {
+    let url, live = true;
+    setSrc(null);
+    fetch(`/home/how-${lang}.mp4`).then((r) => r.blob()).then((b) => { if (live) { url = URL.createObjectURL(b); setSrc(url); } }).catch(() => live && setSrc(`/home/how-${lang}.mp4`));
+    return () => { live = false; if (url) URL.revokeObjectURL(url); };
+  }, [lang]);
+  useEffect(() => {
+    const v = vid.current;
+    if (!v) return undefined;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let raf, cur = -1;
+    const tick = () => {
+      const tt = v.currentTime || 0;
+      const k = Math.min(steps.length - 1, Math.floor(tt / SCENE));
+      if (k !== cur) { cur = k; setStep(k); }
+      lines.current.forEach((l, j) => l?.style.setProperty('--p', j === k ? Math.min(1, (tt - k * SCENE) / SCENE) : 0));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !reduce) v.play().catch(() => {}); else v.pause();
+    }, { threshold: 0.3 });
+    io.observe(v);
+    return () => { cancelAnimationFrame(raf); io.disconnect(); };
+  }, [src]);
+  const jump = (k) => {
+    const v = vid.current;
+    if (!v) return;
+    v.currentTime = k * SCENE + (v.paused ? 4.2 : 0.01);
+    setStep(k);
+  };
+  return (
+    <div className="how-film">
+      <div className="how-video">
+        <span className="framed screen">
+          <video key={src || lang} ref={vid} src={src || undefined} poster={`/home/how-${lang}.jpg`} muted loop playsInline preload="metadata" aria-hidden="true" />
+        </span>
+      </div>
+      <ol className="hs-steps">
+        {steps.map(([a, b], k) => (
+          <li key={a} className={k === step ? 'on' : ''}>
+            <button type="button" onClick={() => jump(k)} aria-current={k === step}>
+              <span className="hs-num" aria-hidden="true">{k + 1}</span>
+              <span className="how-step">
+                <span className="how-title">{t(a)}</span>
+                <span className="how-line" ref={(l) => { lines.current[k] = l; }} />
+                <span className="how-desc">{t(b)}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
