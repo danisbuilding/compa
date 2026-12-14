@@ -209,10 +209,12 @@ select { width: auto; }
 .hs-qs details[open] summary svg { transform: rotate(180deg); }
 .hs-qs p { padding: 0 32px 20px 0; }
 .promises { max-width: 1080px; width: 100%; margin: 0 auto; padding-top: 64px; }
-.promise-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
-.promise-track::-webkit-scrollbar { display: none; }
-.promise { flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: start; padding: 0 22px; display: grid; gap: 22px; align-content: start; }
+.promise-track { display: grid; touch-action: pan-y; }
+.promise { grid-area: 1 / 1; box-sizing: border-box; padding: 0 22px; display: grid; gap: 22px; align-content: start; opacity: 0; filter: blur(8px); transform: scale(1.015); visibility: hidden; transition: opacity 0.7s ease, filter 0.7s ease, transform 0.9s ease, visibility 0s linear 0.9s; }
+.promise.on { opacity: 1; filter: none; transform: none; visibility: visible; transition: opacity 0.8s ease 0.3s, filter 0.8s ease 0.3s, transform 1s ease 0.3s, visibility 0s; }
+@media (prefers-reduced-motion: reduce) { .promise, .promise.on { transition: none; filter: none; transform: none; } }
 .promise-pic { width: min(64%, 260px); }
+.promise .hs-cols h3 { font-style: italic; }
 .framed.screen { aspect-ratio: 4 / 5; }
 .promise-sides .promise-pic { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 .phone { margin: 0; }

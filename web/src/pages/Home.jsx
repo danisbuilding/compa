@@ -145,7 +145,7 @@ function Sections() {
 
 // Three promises in one carousel: each slide pairs a picture (a framed piece with its
 // placard, or a crop of the real buyer screens in web/public/home) with its copy.
-const SLIDE_EVERY = 8000;
+const SLIDE_EVERY = 5000;
 function Promises({ onDemo }) {
   const { t, lang } = useI18n();
   const { local } = useMoney();
@@ -186,7 +186,7 @@ function Promises({ onDemo }) {
       ),
       text: (
         <>
-          <h2 className="hs-title">{t('home.sides.title')}<span>{t('home.sides.sub')}</span></h2>
+          <h2 className="hs-title">{t('home.sides.title')}</h2>
           <div className="hs-cols">
             <div><h3>{t('home.sides.buyers')}</h3><ul>{[2, 3, 4].map((n) => <li key={n}>{t(`home.sides.b${n}`)}</li>)}</ul></div>
             <div><h3>{t('home.sides.sellers')}</h3><ul>{[1, 2, 3].map((n) => <li key={n}>{t(`home.sides.s${n}`)}</li>)}</ul></div>
@@ -206,25 +206,21 @@ function Promises({ onDemo }) {
     },
   ];
   const dots = useRef([]);
-  const go = (i) => {
-    const el = track.current;
-    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
-  };
-  // Each slide shows for SLIDE_EVERY ms; its marker fills left to right meanwhile. The clock
-  // waits while the carousel is off screen, the tab is hidden, or a mouse rests on it, and
-  // starts over whenever the slide changes (also after a swipe or a tap on a marker).
+  const goRef = useRef(() => {});
+  const go = (i) => goRef.current(i);
+  const swipe = useRef(null);
+  // One slide at a time: the old one fades and blurs away while the next comes into focus.
+  // Each shows for SLIDE_EVERY ms while its marker fills left to right. The clock waits while
+  // the carousel is off screen, the tab is hidden, or a mouse rests on it, and starts over
+  // whenever the slide changes (after a swipe or a tap on a marker too).
   useEffect(() => {
     const el = track.current;
     if (!el) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const mouse = window.matchMedia?.('(hover: hover)').matches;
-    let cur = 0, elapsed = 0, last = performance.now(), seen = false, moving = false, raf;
+    let cur = 0, elapsed = 0, last = performance.now(), seen = false, raf;
     const paint = () => dots.current.forEach((d, k) => d?.style.setProperty('--p', k === cur ? (reduce ? 1 : Math.min(elapsed / SLIDE_EVERY, 1)) : 0));
-    const onScroll = () => {
-      const i = Math.round(el.scrollLeft / el.clientWidth);
-      if (i !== cur) { cur = i; elapsed = 0; moving = false; setAt(i); paint(); }
-    };
-    el.addEventListener('scroll', onScroll, { passive: true });
+    goRef.current = (i) => { cur = (i + slides.length) % slides.length; elapsed = 0; setAt(cur); paint(); };
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0.4 });
     io.observe(el);
     const tick = (now) => {
@@ -232,14 +228,22 @@ function Promises({ onDemo }) {
       last = now;
       if (!reduce && seen && !document.hidden && !(mouse && el.matches(':hover'))) {
         elapsed += dt;
-        if (elapsed >= SLIDE_EVERY && !moving) { elapsed = SLIDE_EVERY; moving = true; go((cur + 1) % slides.length); }
+        if (elapsed >= SLIDE_EVERY) goRef.current(cur + 1);
       }
       paint();
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => { el.removeEventListener('scroll', onScroll); io.disconnect(); cancelAnimationFrame(raf); };
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, []);
+  const onDown = (e) => { swipe.current = { x: e.clientX, y: e.clientY }; };
+  const onUp = (e) => {
+    const s0 = swipe.current;
+    swipe.current = null;
+    if (!s0) return;
+    const dx = e.clientX - s0.x, dy = e.clientY - s0.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(at + (dx < 0 ? 1 : -1));
+  };
   return (
     <section className="promises" aria-roledescription="carousel" aria-label={t('home.promises')}>
       <div className="promise-dots">
@@ -247,9 +251,9 @@ function Promises({ onDemo }) {
           <button key={s.key} ref={(d) => { dots.current[k] = d; }} type="button" className={k === at ? 'on' : ''} aria-label={t('home.slide', { n: k + 1 })} aria-current={k === at} onClick={() => go(k)} />
         ))}
       </div>
-      <div className="promise-track" ref={track}>
+      <div className="promise-track" ref={track} onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { swipe.current = null; }}>
         {slides.map((s, k) => (
-          <article key={s.key} className={`promise promise-${s.key}`} aria-roledescription="slide" aria-label={`${k + 1} / ${slides.length}`}>
+          <article key={s.key} className={`promise promise-${s.key}${k === at ? ' on' : ''}`} aria-roledescription="slide" aria-label={`${k + 1} / ${slides.length}`} aria-hidden={k !== at} inert={k !== at ? '' : undefined}>
             <div className="promise-pic">{s.pic}</div>
             <div className="promise-text">{s.text}</div>
           </article>
