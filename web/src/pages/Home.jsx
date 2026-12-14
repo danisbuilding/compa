@@ -78,10 +78,10 @@ export default function Home() {
             <button type="button" className="btn light" onClick={start}>{signedIn ? t('home.open') : t('home.cta')}</button>
             <button type="button" className="hero-link" onClick={() => setDemo('')}>{t('home.demo')}</button>
           </div>
-          {!signedIn && <p className="hero-free">{t('home.free')}</p>}
         </div>
       </section>
       <section className="showcase">
+        {!signedIn && <p className="home-free">{t('home.free')}</p>}
         <button type="button" className="rail-arrow prev" aria-label={t('sale.prev')} onClick={() => scrollRail(-1)}><Icon name="back" size={18} /></button>
         <button type="button" className="rail-arrow next" aria-label={t('sale.next')} onClick={() => scrollRail(1)}><Icon name="next" size={18} /></button>
         <div className="show-rail" ref={railRef}>
@@ -97,7 +97,6 @@ export default function Home() {
       </section>
       <Sections />
       <section className="closing">
-        <img src={u(HERO[1].id, 1200)} srcSet={`${u(HERO[1].id, 800)} 800w, ${u(HERO[1].id, 1600)} 1600w`} sizes="100vw" alt="" loading="lazy" />
         <div className="closing-copy">
           <h2>{t('home.close.title')}</h2>
           <button type="button" className="btn light" onClick={start}>{signedIn ? t('home.open') : t('home.cta')}</button>
