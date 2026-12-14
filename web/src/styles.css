@@ -214,7 +214,7 @@ select { width: auto; }
 .promise.on { opacity: 1; filter: none; transform: none; visibility: visible; transition: opacity 0.8s ease 0.3s, filter 0.8s ease 0.3s, transform 1s ease 0.3s, visibility 0s; }
 @media (prefers-reduced-motion: reduce) { .promise, .promise.on { transition: none; filter: none; transform: none; } }
 .promise-pic { width: min(64%, 260px); }
-.promise .hs-cols h3 { font-style: italic; }
+.promise .hs-cols h3 { font-style: italic; color: var(--muted); }
 .framed.screen { aspect-ratio: 4 / 5; }
 .promise-sides .promise-pic { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 .phone { margin: 0; }
@@ -222,8 +222,11 @@ select { width: auto; }
 .phone.seller { margin-top: 28px; }
 .phone figcaption { margin-top: 8px; font-size: 12px; color: var(--muted); text-align: center; }
 .framed.screen img { object-position: top; }
-.promise-who .promise-pic { width: 100%; display: grid; grid-template-columns: 46% 1fr; gap: 16px; align-items: end; }
-.listing { display: grid; gap: 12px; }
+.promise-who { gap: 44px; }
+.promise-who .promise-pic { width: 100%; display: grid; grid-template-columns: 44% 1fr; gap: 20px; align-items: end; }
+.promise-who .promise-text { gap: 26px; }
+.promise-who .hs-title { margin-bottom: 4px; }
+.listing { display: grid; gap: 16px; }
 .listing-price { margin: 0; font-size: 19px; font-weight: 500; color: var(--ink); white-space: nowrap; }
 .listing-actions { display: flex; gap: 8px; align-items: center; }
 .listing-actions .btn { flex: 1; padding: 0 10px; min-width: 0; }
