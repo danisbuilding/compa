@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n, useStartLang } from '../i18n.jsx';
-import { api, Icon, LangSwitch, Link, navigate, Toast, useToast } from '../lib.jsx';
+import { ago, api, Icon, LangSwitch, Link, navigate, Toast, Toggle, useToast } from '../lib.jsx';
 import { SignInWindow } from './SignIn.jsx';
 import { useMoney } from '../money.jsx';
 
@@ -150,6 +150,7 @@ function Promises({ onDemo }) {
   const { t, lang } = useI18n();
   const { local } = useMoney();
   const [saved, setSaved] = useState(false);
+  const [shared, setShared] = useState([false, false, false]);
   const track = useRef();
   const [at, setAt] = useState(0);
   const slides = [
@@ -196,11 +197,36 @@ function Promises({ onDemo }) {
     },
     {
       key: 'pay',
-      pic: <span className="framed screen"><img src={`/home/pay-${lang}.jpg`} alt="" loading="lazy" /></span>,
+      pic: (
+        <>
+          <figure className="phone seller-share">
+            <div className="share-mini">
+              <div className="release">
+                <h2 className="h2">{t('panel.payDetails')}</h2>
+                <p className="muted small">{shared.some(Boolean) ? t('panel.releasedAt', { when: ago(new Date().toISOString(), lang) }) : t('panel.notReleased')}</p>
+                <div className="share-list">
+                  {['spei', 'cash', 'address'].map((m, k) => (
+                    <div key={m} className="row between line">
+                      <span className="share-label"><span className={shared[k] ? 'strong' : ''}>{t(`method.${m}`)}</span></span>
+                      <Toggle checked={!!shared[k]} onChange={(v) => setShared((o) => o.map((x, j) => (j === k ? v : x)))} label={t(`method.${m}`)} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <figcaption>{t('home.sides.sellerView')}</figcaption>
+          </figure>
+          <figure className={`phone buyer-card${shared[0] || shared[1] ? ' clear' : ''}`}>
+            <span className="framed screen"><img src={`/home/paycard-${lang}.jpg`} alt="" loading="lazy" /></span>
+            <figcaption>{t('home.sides.buyerView')}</figcaption>
+          </figure>
+        </>
+      ),
       text: (
         <>
           <h2 className="hs-title">{t('home.pay.title')}</h2>
           <p>{t('home.pay.body')}</p>
+          <ul className="pay-chips">{['card', 'spei', 'cash', 'venmo', 'zelle', 'paypal', 'wise'].map((m) => <li key={m}>{t(`method.${m}`)}</li>)}</ul>
         </>
       ),
     },
@@ -236,6 +262,14 @@ function Promises({ onDemo }) {
     raf = requestAnimationFrame(tick);
     return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, []);
+  // On the privacy slide, the seller's switches turn on one by one and the buyer's card
+  // comes into focus; they reset when the slide leaves.
+  useEffect(() => {
+    if (at !== 2) { setShared([false, false, false]); return undefined; }
+    const a = setTimeout(() => setShared([true, false, false]), 1300);
+    const b = setTimeout(() => setShared([true, true, false]), 1900);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, [at]);
   const onDown = (e) => { swipe.current = { x: e.clientX, y: e.clientY }; };
   const onUp = (e) => {
     const s0 = swipe.current;
