@@ -340,6 +340,7 @@ S = {
  "home.faq.a3": ["Yes. Write in one; Tamero fills in the other, and you can edit it.", "Sí. Escribe en uno y Tamero llena el otro; puedes editarlo."],
  "home.faq.q4": ["What about my data?", "¿Y mis datos?"],
  "home.faq.a4": ["Payment details are encrypted, and you can delete your account anytime.", "Tus datos de pago se guardan cifrados y puedes borrar tu cuenta cuando quieras."],
+ "home.p1.piece": ["Stoneware vase", "Jarrón de gres"],
  "home.p1.note": ["Hand-thrown in Oaxaca. On a bookshelf since 2019.", "Hecho a mano en Oaxaca. En un librero desde 2019."],
  "home.promises": ["What Tamero promises", "Lo que Tamero promete"],
  "home.slide": ["Show {n}", "Ver {n}"],

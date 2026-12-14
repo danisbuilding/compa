@@ -151,14 +151,13 @@ function Promises() {
   const track = useRef();
   const [at, setAt] = useState(0);
   const auto = useRef(true);
-  const vase = PIECES[3];
   const slides = [
     {
       key: 'who',
       pic: (
         <>
-          <span className="framed"><img src={u(vase.id, 800)} alt="" loading="lazy" /></span>
-          <p className="placard"><span>{t(vase.name)}</span>{t('home.p1.note')}</p>
+          <span className="framed"><img src="/home/vase.jpg" alt="" loading="lazy" /></span>
+          <p className="placard"><span>{t('home.p1.piece')}</span>{t('home.p1.note')}</p>
         </>
       ),
       text: (
@@ -216,17 +215,17 @@ function Promises() {
   }, []);
   return (
     <section className="promises" aria-roledescription="carousel" aria-label={t('home.promises')}>
+      <div className="promise-dots">
+        {slides.map((s, k) => (
+          <button key={s.key} type="button" className={k === at ? 'on' : ''} aria-label={t('home.slide', { n: k + 1 })} aria-current={k === at} onClick={() => { stop(); go(k); }} />
+        ))}
+      </div>
       <div className="promise-track" ref={track} onPointerDown={stop} onTouchStart={stop} onWheel={stop} onKeyDown={stop}>
         {slides.map((s, k) => (
           <article key={s.key} className={`promise promise-${s.key}`} aria-roledescription="slide" aria-label={`${k + 1} / ${slides.length}`}>
             <div className="promise-pic">{s.pic}</div>
             <div className="promise-text">{s.text}</div>
           </article>
-        ))}
-      </div>
-      <div className="promise-dots">
-        {slides.map((s, k) => (
-          <button key={s.key} type="button" className={k === at ? 'on' : ''} aria-label={t('home.slide', { n: k + 1 })} aria-current={k === at} onClick={() => { stop(); go(k); }} />
         ))}
       </div>
     </section>
