@@ -196,6 +196,15 @@ select { width: auto; }
 .hs-steps li { display: grid; align-content: start; grid-template-columns: 40px 1fr; column-gap: 14px; row-gap: 4px; }
 .hs-num { grid-row: span 2; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--sand); color: var(--sand); display: grid; place-items: center; font-family: var(--serif); font-size: 15px; }
 .hs-steps h3, .hs-cols h3 { font-family: var(--serif); font-weight: 400; font-size: 20px; margin: 4px 0 0; }
+.hs.hs-how { max-width: none; margin-top: 72px; padding: 64px max(22px, calc((100% - 1080px) / 2 + 22px)) 64px; background: var(--btn); color: #fff; }
+.hs-how .hs-title { color: #fff; }
+.hs-how .how-title { color: #fff; }
+.hs-how .how-desc { color: rgba(255, 255, 255, 0.78); }
+.hs-how .how-line { background: rgba(255, 255, 255, 0.18); }
+.hs-how .hs-note { color: rgba(255, 255, 255, 0.62); border-top-color: rgba(255, 255, 255, 0.16); }
+.hs-how .how-video .framed { box-shadow: none; }
+.how-film .hs-num { font-family: var(--sans); font-weight: 500; }
+.hs-how li.on .hs-num { background: var(--sand); border-color: var(--sand); color: var(--btn); }
 .how-film { display: grid; grid-template-columns: 40% 1fr; gap: 20px; align-items: start; }
 .how-video .framed.screen { aspect-ratio: 1 / 2; padding: 5px; }
 .how-video video { width: 100%; height: 100%; object-fit: cover; border-radius: 9px; display: block; background: #fff; }
@@ -282,6 +291,7 @@ select { width: auto; }
   .hs-title { align-self: start; }
   .hs-how { grid-template-columns: 1fr; }
   .hs-how .hs-title { max-width: none; }
+  .hs.hs-how { margin-top: 112px; padding: 96px max(40px, calc((100% - 1080px) / 2 + 40px)); }
   .how-film { grid-template-columns: 300px 1fr; gap: 72px; align-items: center; }
   .how-film .hs-steps { gap: 28px; }
   .how-title { font-size: 22px; }
