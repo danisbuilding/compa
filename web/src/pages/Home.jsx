@@ -78,6 +78,7 @@ export default function Home() {
             <button type="button" className="btn light" onClick={start}>{signedIn ? t('home.open') : t('home.cta')}</button>
             <button type="button" className="hero-link" onClick={() => setDemo('')}>{t('home.demo')}</button>
           </div>
+          {!signedIn && <p className="hero-free">{t('home.free')}</p>}
         </div>
       </section>
       <section className="showcase">
@@ -94,11 +95,69 @@ export default function Home() {
           ))}
         </div>
       </section>
+      <Sections />
+      <section className="closing">
+        <img src={u(HERO[1].id, 1200)} srcSet={`${u(HERO[1].id, 800)} 800w, ${u(HERO[1].id, 1600)} 1600w`} sizes="100vw" alt="" loading="lazy" />
+        <div className="closing-copy">
+          <h2>{t('home.close.title')}</h2>
+          <button type="button" className="btn light" onClick={start}>{signedIn ? t('home.open') : t('home.cta')}</button>
+        </div>
+      </section>
       <Footer />
       {demo !== null && <DemoWindow item={demo} onClose={() => setDemo(null)} />}
       {signin && <SignInWindow mode={signin} photo={u(HERO[0].id, 900)} onClose={() => setSignin(null)} />}
       <Toast text={toast} />
     </main>
+  );
+}
+
+// Who it's for, how it works, both sides, payments and questions (doc: Tamero homepage,
+// panel recommendation and copy). The product-in-use visual goes after the steps, later.
+function Sections() {
+  const { t } = useI18n();
+  const steps = [['home.how.s1', 'home.how.s1b'], ['home.how.s2', 'home.how.s2b'], ['home.how.s3', 'home.how.s3b']];
+  const faq = [1, 2, 3, 4];
+  return (
+    <>
+      <section className="hs hs-who">
+        <h2 className="hs-title">{t('home.who.title')}</h2>
+        <div className="hs-body">
+          <p>{t('home.who.body')}</p>
+          <p><strong>{t('home.who.time')}</strong> {t('home.who.timeBody')}</p>
+        </div>
+      </section>
+      <section className="hs hs-how">
+        <h2 className="hs-title">{t('home.how.title')}</h2>
+        <ol className="hs-steps">
+          {steps.map(([a, b], k) => (
+            <li key={a}><span className="hs-num" aria-hidden="true">{k + 1}</span><h3>{t(a)}</h3><p>{t(b)}</p></li>
+          ))}
+        </ol>
+        <p className="hs-note">{t('home.how.private')}</p>
+      </section>
+      <section className="hs hs-sides">
+        <h2 className="hs-title">{t('home.sides.title')}<span>{t('home.sides.sub')}</span></h2>
+        <div className="hs-cols">
+          <div><h3>{t('home.sides.buyers')}</h3><ul>{[1, 2, 3, 4].map((n) => <li key={n}>{t(`home.sides.b${n}`)}</li>)}</ul></div>
+          <div><h3>{t('home.sides.sellers')}</h3><ul>{[1, 2, 3, 4].map((n) => <li key={n}>{t(`home.sides.s${n}`)}</li>)}</ul></div>
+        </div>
+      </section>
+      <section className="hs hs-pay">
+        <h2 className="hs-title">{t('home.pay.title')}</h2>
+        <div className="hs-body"><p>{t('home.pay.body')}</p></div>
+      </section>
+      <section className="hs hs-faq">
+        <h2 className="hs-title">{t('home.faq.title')}</h2>
+        <div className="hs-qs">
+          {faq.map((n) => (
+            <details key={n}>
+              <summary>{t(`home.faq.q${n}`)}<Icon name="down" size={18} /></summary>
+              <p>{t(`home.faq.a${n}`)}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }
 

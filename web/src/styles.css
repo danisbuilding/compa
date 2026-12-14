@@ -183,6 +183,49 @@ select { width: auto; }
 .foot p { margin: 0; }
 @media (max-width: 599px) { .foot-links { justify-content: flex-start; } }
 
+/* homepage sections below the framed pieces */
+.hero-free { margin: 18px 0 0; font-size: 13px; opacity: 0.78; }
+.hs { max-width: 1080px; width: 100%; margin: 0 auto; box-sizing: border-box; padding: 64px 22px 0; display: grid; gap: 22px; }
+.hs::before { content: ''; display: block; width: 36px; height: 1px; background: var(--sand); grid-column: 1 / -1; margin-bottom: 6px; }
+.hs-title { font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 7vw, 44px); line-height: 1.08; letter-spacing: -0.015em; margin: 0; max-width: 16ch; text-wrap: balance; }
+.hs-title span { display: block; font-style: italic; color: var(--muted); margin-top: 6px; }
+.hs-body { display: grid; align-content: start; padding-top: 6px; gap: 16px; max-width: 34em; }
+.hs-body p, .hs-steps p, .hs-note, .hs-qs p { margin: 0; font-size: 16px; line-height: 1.65; color: var(--ink-2); }
+.hs-body strong { font-weight: 500; color: var(--ink); }
+.hs-steps { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 26px; }
+.hs-steps li { display: grid; align-content: start; grid-template-columns: 40px 1fr; column-gap: 14px; row-gap: 4px; }
+.hs-num { grid-row: span 2; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--sand); color: var(--sand); display: grid; place-items: center; font-family: var(--serif); font-size: 15px; }
+.hs-steps h3, .hs-cols h3 { font-family: var(--serif); font-weight: 400; font-size: 20px; margin: 4px 0 0; }
+.hs-note { color: var(--muted); font-size: 14.5px; max-width: 38em; padding-top: 18px; border-top: 1px solid var(--line); }
+.hs-cols { display: grid; gap: 30px; }
+.hs-cols ul { list-style: none; margin: 10px 0 0; padding: 0; }
+.hs-cols li { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; color: var(--ink-2); }
+.hs-cols li:first-child { border-top: 1px solid var(--line); }
+.hs-qs { border-top: 1px solid var(--line); }
+.hs-qs details { border-bottom: 1px solid var(--line); }
+.hs-qs summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; cursor: pointer; font-family: var(--serif); font-size: 19px; }
+.hs-qs summary::-webkit-details-marker { display: none; }
+.hs-qs summary svg { flex: none; color: var(--sand); transition: transform 0.25s ease; }
+.hs-qs details[open] summary svg { transform: rotate(180deg); }
+.hs-qs p { padding: 0 32px 20px 0; }
+.closing { position: relative; margin-top: 88px; min-height: 440px; display: flex; align-items: flex-end; color: #fff; overflow: hidden; background: #d9d2c7; }
+.closing img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.closing::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(30, 24, 18, 0.05), rgba(30, 24, 18, 0.62)); }
+.closing-copy { position: relative; z-index: 1; width: 100%; max-width: 1080px; margin: 0 auto; box-sizing: border-box; padding: 0 22px 48px; }
+.closing h2 { font-family: var(--serif); font-weight: 300; font-size: clamp(34px, 8vw, 60px); line-height: 1.04; letter-spacing: -0.02em; margin: 0 0 24px; max-width: 13ch; text-wrap: balance; }
+@media (min-width: 900px) {
+  .hs { grid-template-columns: 5fr 7fr; column-gap: 64px; padding: 104px 40px 0; }
+  .hs-title { align-self: start; }
+  .hs-how, .hs-sides { grid-template-columns: 1fr; }
+  .hs-how .hs-title, .hs-sides .hs-title { max-width: none; }
+  .hs-steps { grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .hs-steps li { grid-template-columns: 1fr; }
+  .hs-num { grid-row: auto; margin-bottom: 10px; }
+  .hs-cols { grid-template-columns: 1fr 1fr; gap: 64px; }
+  .closing { margin-top: 128px; min-height: 560px; }
+  .closing-copy { padding: 0 40px 72px; }
+}
+
 /* seller */
 .tabs { display: flex; gap: 22px; max-width: 720px; margin: 0 auto; padding: 0 20px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .tabs a { padding: 12px 0; text-decoration: none; color: var(--faint); font-size: 14.5px; font-weight: 500; white-space: nowrap; border-bottom: 2px solid transparent; }
