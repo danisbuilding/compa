@@ -118,13 +118,7 @@ function Sections() {
   const faq = [1, 2, 3, 4];
   return (
     <>
-      <section className="hs hs-who">
-        <h2 className="hs-title">{t('home.who.title')}</h2>
-        <div className="hs-body">
-          <p>{t('home.who.body')}</p>
-          <p><strong>{t('home.who.time')}</strong> {t('home.who.timeBody')}</p>
-        </div>
-      </section>
+      <Promises />
       <section className="hs hs-how">
         <h2 className="hs-title">{t('home.how.title')}</h2>
         <ol className="hs-steps">
@@ -133,17 +127,6 @@ function Sections() {
           ))}
         </ol>
         <p className="hs-note">{t('home.how.private')}</p>
-      </section>
-      <section className="hs hs-sides">
-        <h2 className="hs-title">{t('home.sides.title')}<span>{t('home.sides.sub')}</span></h2>
-        <div className="hs-cols">
-          <div><h3>{t('home.sides.buyers')}</h3><ul>{[1, 2, 3, 4].map((n) => <li key={n}>{t(`home.sides.b${n}`)}</li>)}</ul></div>
-          <div><h3>{t('home.sides.sellers')}</h3><ul>{[1, 2, 3, 4].map((n) => <li key={n}>{t(`home.sides.s${n}`)}</li>)}</ul></div>
-        </div>
-      </section>
-      <section className="hs hs-pay">
-        <h2 className="hs-title">{t('home.pay.title')}</h2>
-        <div className="hs-body"><p>{t('home.pay.body')}</p></div>
       </section>
       <section className="hs hs-faq">
         <h2 className="hs-title">{t('home.faq.title')}</h2>
@@ -157,6 +140,96 @@ function Sections() {
         </div>
       </section>
     </>
+  );
+}
+
+// Three promises in one carousel: each slide pairs a picture (a framed piece with its
+// placard, or a crop of the real buyer screens in web/public/home) with its copy.
+const SLIDE_EVERY = 8000;
+function Promises() {
+  const { t, lang } = useI18n();
+  const track = useRef();
+  const [at, setAt] = useState(0);
+  const auto = useRef(true);
+  const vase = PIECES[3];
+  const slides = [
+    {
+      key: 'who',
+      pic: (
+        <>
+          <span className="framed"><img src={u(vase.id, 800)} alt="" loading="lazy" /></span>
+          <p className="placard"><span>{t(vase.name)}</span>{t('home.p1.note')}</p>
+        </>
+      ),
+      text: (
+        <>
+          <h2 className="hs-title">{t('home.who.title')}</h2>
+          <p>{t('home.who.body')}</p>
+          <p><strong>{t('home.who.time')}</strong> {t('home.who.timeBody')}</p>
+        </>
+      ),
+    },
+    {
+      key: 'sides',
+      pic: <span className="framed screen"><img src={`/home/sale-${lang}.jpg`} alt="" loading="lazy" /></span>,
+      text: (
+        <>
+          <h2 className="hs-title">{t('home.sides.title')}<span>{t('home.sides.sub')}</span></h2>
+          <div className="hs-cols">
+            <div><h3>{t('home.sides.buyers')}</h3><ul>{[1, 2, 3, 4].map((n) => <li key={n}>{t(`home.sides.b${n}`)}</li>)}</ul></div>
+            <div><h3>{t('home.sides.sellers')}</h3><ul>{[1, 2, 3, 4].map((n) => <li key={n}>{t(`home.sides.s${n}`)}</li>)}</ul></div>
+          </div>
+        </>
+      ),
+    },
+    {
+      key: 'pay',
+      pic: <span className="framed screen"><img src={`/home/pay-${lang}.jpg`} alt="" loading="lazy" /></span>,
+      text: (
+        <>
+          <h2 className="hs-title">{t('home.pay.title')}</h2>
+          <p>{t('home.pay.body')}</p>
+        </>
+      ),
+    },
+  ];
+  const go = (i) => {
+    const el = track.current;
+    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
+  };
+  const stop = () => { auto.current = false; };
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const onScroll = () => setAt(Math.round(el.scrollLeft / el.clientWidth));
+    el.addEventListener('scroll', onScroll, { passive: true });
+    let seen = false;
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0.5 });
+    io.observe(el);
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const id = setInterval(() => {
+      if (reduce || !auto.current || !seen || document.hidden || el.matches(':hover, :focus-within')) return;
+      const next = (Math.round(el.scrollLeft / el.clientWidth) + 1) % slides.length;
+      el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' });
+    }, SLIDE_EVERY);
+    return () => { el.removeEventListener('scroll', onScroll); io.disconnect(); clearInterval(id); };
+  }, []);
+  return (
+    <section className="promises" aria-roledescription="carousel" aria-label={t('home.promises')}>
+      <div className="promise-track" ref={track} onPointerDown={stop} onTouchStart={stop} onWheel={stop} onKeyDown={stop}>
+        {slides.map((s, k) => (
+          <article key={s.key} className={`promise promise-${s.key}`} aria-roledescription="slide" aria-label={`${k + 1} / ${slides.length}`}>
+            <div className="promise-pic">{s.pic}</div>
+            <div className="promise-text">{s.text}</div>
+          </article>
+        ))}
+      </div>
+      <div className="promise-dots">
+        {slides.map((s, k) => (
+          <button key={s.key} type="button" className={k === at ? 'on' : ''} aria-label={t('home.slide', { n: k + 1 })} aria-current={k === at} onClick={() => { stop(); go(k); }} />
+        ))}
+      </div>
+    </section>
   );
 }
 
