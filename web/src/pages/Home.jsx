@@ -152,7 +152,6 @@ function Promises({ onDemo }) {
   const [saved, setSaved] = useState(false);
   const track = useRef();
   const [at, setAt] = useState(0);
-  const auto = useRef(true);
   const slides = [
     {
       key: 'who',
@@ -201,35 +200,49 @@ function Promises({ onDemo }) {
       ),
     },
   ];
+  const dots = useRef([]);
   const go = (i) => {
     const el = track.current;
     if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
   };
-  const stop = () => { auto.current = false; };
+  // Each slide shows for SLIDE_EVERY ms; its marker fills left to right meanwhile. The clock
+  // waits while the carousel is off screen, the tab is hidden, or a mouse rests on it, and
+  // starts over whenever the slide changes (also after a swipe or a tap on a marker).
   useEffect(() => {
     const el = track.current;
     if (!el) return;
-    const onScroll = () => setAt(Math.round(el.scrollLeft / el.clientWidth));
-    el.addEventListener('scroll', onScroll, { passive: true });
-    let seen = false;
-    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0.5 });
-    io.observe(el);
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const id = setInterval(() => {
-      if (reduce || !auto.current || !seen || document.hidden || el.matches(':hover, :focus-within')) return;
-      const next = (Math.round(el.scrollLeft / el.clientWidth) + 1) % slides.length;
-      el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' });
-    }, SLIDE_EVERY);
-    return () => { el.removeEventListener('scroll', onScroll); io.disconnect(); clearInterval(id); };
+    const mouse = window.matchMedia?.('(hover: hover)').matches;
+    let cur = 0, elapsed = 0, last = performance.now(), seen = false, moving = false, raf;
+    const paint = () => dots.current.forEach((d, k) => d?.style.setProperty('--p', k === cur ? (reduce ? 1 : Math.min(elapsed / SLIDE_EVERY, 1)) : 0));
+    const onScroll = () => {
+      const i = Math.round(el.scrollLeft / el.clientWidth);
+      if (i !== cur) { cur = i; elapsed = 0; moving = false; setAt(i); paint(); }
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0.4 });
+    io.observe(el);
+    const tick = (now) => {
+      const dt = now - last;
+      last = now;
+      if (!reduce && seen && !document.hidden && !(mouse && el.matches(':hover'))) {
+        elapsed += dt;
+        if (elapsed >= SLIDE_EVERY && !moving) { elapsed = SLIDE_EVERY; moving = true; go((cur + 1) % slides.length); }
+      }
+      paint();
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { el.removeEventListener('scroll', onScroll); io.disconnect(); cancelAnimationFrame(raf); };
   }, []);
   return (
     <section className="promises" aria-roledescription="carousel" aria-label={t('home.promises')}>
       <div className="promise-dots">
         {slides.map((s, k) => (
-          <button key={s.key} type="button" className={k === at ? 'on' : ''} aria-label={t('home.slide', { n: k + 1 })} aria-current={k === at} onClick={() => { stop(); go(k); }} />
+          <button key={s.key} ref={(d) => { dots.current[k] = d; }} type="button" className={k === at ? 'on' : ''} aria-label={t('home.slide', { n: k + 1 })} aria-current={k === at} onClick={() => go(k)} />
         ))}
       </div>
-      <div className="promise-track" ref={track} onPointerDown={stop} onTouchStart={stop} onWheel={stop} onKeyDown={stop}>
+      <div className="promise-track" ref={track}>
         {slides.map((s, k) => (
           <article key={s.key} className={`promise promise-${s.key}`} aria-roledescription="slide" aria-label={`${k + 1} / ${slides.length}`}>
             <div className="promise-pic">{s.pic}</div>
