@@ -13,7 +13,7 @@
  "lang.en": "English",
  "lang.es": "Spanish",
  "home.title": "Sell beautifully.",
- "home.body": "The simple way to resell items among friends, communities, or other trusted groups.",
+ "home.body": "The simple way to resell pieces among friends, communities, or other trusted groups.",
  "home.cta": "Create your catalog",
  "home.demo": "See an example",
  "home.demoTitle": "Example sale",
@@ -490,5 +490,5 @@
  "home.p1.note": "Hand-thrown in Oaxaca. On a bookshelf since 2019.",
  "home.promises": "What Tamero promises",
  "home.slide": "Show {n}",
- "home.close.title": "Presented with care. Sold at true value."
+ "home.close.title": "Shared with care. Sold at true value."
 }

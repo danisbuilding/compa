@@ -9,7 +9,7 @@ S = {
  "lang.en": ["English", "inglés"], "lang.es": ["Spanish", "español"],
  # home
  "home.title": ["Sell beautifully.", "Vende bonito."],
- "home.body": ["The simple way to resell items among friends, communities, or other trusted groups.", "La forma sencilla de revender entre amigos, comunidades u otros grupos de confianza."],
+ "home.body": ["The simple way to resell pieces among friends, communities, or other trusted groups.", "La forma sencilla de revender piezas entre amigos, comunidades u otros grupos de confianza."],
  "home.cta": ["Create your catalog", "Crea tu catálogo"],
  "home.demo": ["See an example", "Ver un ejemplo"], "home.demoTitle": ["Example sale", "Venta de ejemplo"],
  "home.chair": ["Leather armchair", "Sillón de piel"], "home.table": ["Travertine side table", "Mesa auxiliar de travertino"],
@@ -346,7 +346,7 @@ S = {
  "home.p1.note": ["Hand-thrown in Oaxaca. On a bookshelf since 2019.", "Hecho a mano en Oaxaca. En un librero desde 2019."],
  "home.promises": ["What Tamero promises", "Lo que Tamero promete"],
  "home.slide": ["Show {n}", "Ver {n}"],
- "home.close.title": ["Presented with care. Sold at true value.", "Presentado con esmero. Vendido en su justo valor."],
+ "home.close.title": ["Shared with care. Sold at true value.", "Compartido con esmero. Vendido en su justo valor."],
 }
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, '..', 'web', 'src', 'locales')
