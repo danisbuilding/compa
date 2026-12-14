@@ -176,8 +176,8 @@ function Promises() {
         <>
           <h2 className="hs-title">{t('home.sides.title')}<span>{t('home.sides.sub')}</span></h2>
           <div className="hs-cols">
-            <div><h3>{t('home.sides.buyers')}</h3><ul>{[1, 2, 3, 4].map((n) => <li key={n}>{t(`home.sides.b${n}`)}</li>)}</ul></div>
-            <div><h3>{t('home.sides.sellers')}</h3><ul>{[1, 2, 3, 4].map((n) => <li key={n}>{t(`home.sides.s${n}`)}</li>)}</ul></div>
+            <div><h3>{t('home.sides.buyers')}</h3><ul>{[2, 3, 4].map((n) => <li key={n}>{t(`home.sides.b${n}`)}</li>)}</ul></div>
+            <div><h3>{t('home.sides.sellers')}</h3><ul>{[1, 2, 3].map((n) => <li key={n}>{t(`home.sides.s${n}`)}</li>)}</ul></div>
           </div>
         </>
       ),
