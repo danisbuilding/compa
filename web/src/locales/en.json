@@ -466,6 +466,8 @@
  "home.how.private": "Buyers only see what you choose to share. Payment details and your address stay private until you send them to the buyer you pick.",
  "home.sides.title": "Simple. Powerful. Beautiful.",
  "home.sides.sub": "For buyers and sellers.",
+ "home.sides.buyerView": "What buyers see",
+ "home.sides.sellerView": "What you see",
  "home.sides.buyers": "For buyers",
  "home.sides.sellers": "For sellers",
  "home.sides.b2": "Save favorites and send one message",

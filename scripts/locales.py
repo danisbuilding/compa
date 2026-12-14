@@ -322,6 +322,8 @@ S = {
  "home.how.private": ["Buyers only see what you choose to share. Payment details and your address stay private until you send them to the buyer you pick.", "Los compradores solo ven lo que tú decides compartir. Tus datos de pago y tu dirección se quedan privados hasta que se los mandas a quien elijas."],
  "home.sides.title": ["Simple. Powerful. Beautiful.", "Sencillo. Potente. Hermoso."],
  "home.sides.sub": ["For buyers and sellers.", "Para compradores y vendedores."],
+ "home.sides.buyerView": ["What buyers see", "Lo que ve el comprador"],
+ "home.sides.sellerView": ["What you see", "Lo que ves tú"],
  "home.sides.buyers": ["For buyers", "Para compradores"],
  "home.sides.sellers": ["For sellers", "Para vendedores"],
  "home.sides.b2": ["Save favorites and send one message", "Guardan sus favoritas y te mandan un solo mensaje"],

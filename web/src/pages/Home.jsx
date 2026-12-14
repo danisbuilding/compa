@@ -178,7 +178,12 @@ function Promises({ onDemo }) {
     },
     {
       key: 'sides',
-      pic: <span className="framed screen"><img src={`/home/sale-${lang}.jpg`} alt="" loading="lazy" /></span>,
+      pic: (
+        <>
+          <figure className="phone buyer"><span className="framed screen"><img src={`/home/buyer-${lang}.jpg`} alt="" loading="lazy" /></span><figcaption>{t('home.sides.buyerView')}</figcaption></figure>
+          <figure className="phone seller"><span className="framed screen"><img src={`/home/seller-${lang}.jpg`} alt="" loading="lazy" /></span><figcaption>{t('home.sides.sellerView')}</figcaption></figure>
+        </>
+      ),
       text: (
         <>
           <h2 className="hs-title">{t('home.sides.title')}<span>{t('home.sides.sub')}</span></h2>

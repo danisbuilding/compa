@@ -466,6 +466,8 @@
  "home.how.private": "Los compradores solo ven lo que tú decides compartir. Tus datos de pago y tu dirección se quedan privados hasta que se los mandas a quien elijas.",
  "home.sides.title": "Sencillo. Potente. Hermoso.",
  "home.sides.sub": "Para compradores y vendedores.",
+ "home.sides.buyerView": "Lo que ve el comprador",
+ "home.sides.sellerView": "Lo que ves tú",
  "home.sides.buyers": "Para compradores",
  "home.sides.sellers": "Para vendedores",
  "home.sides.b2": "Guardan sus favoritas y te mandan un solo mensaje",
