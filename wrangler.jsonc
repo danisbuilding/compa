@@ -48,11 +48,15 @@
     // Sender for sign-in links (danisbuilding.cc is already verified in Resend)
     "MAIL_FROM": "Tamero <tamero@danisbuilding.cc>",
     // "true" shows sign-in links on screen instead of emailing (local dev only)
-    "DEV_SHOW_LINKS": "false"
+    "DEV_SHOW_LINKS": "false",
+    // Seller plan: "Tamero yearly plan" (US$20/yr, tax included, Managed Payments) in the Tamero Stripe account
+    "STRIPE_PLAN_PRICE_ID": "price_1Un92OEEYPRZTWHeLNPjccok"
+    // BILLING_ENABLED stays unset (off) until launch; set it to "on" here when ready
   }
 
   // Secrets (npx wrangler secret put NAME):
   //   RESEND_API_KEY                 sign-in + notification emails
   //   STRIPE_CONNECT_SECRET_KEY      Stripe Connect key (same as Vivibra)
   //   STRIPE_CONNECT_WEBHOOK_SECRET  Connect webhook for checkout.session.completed
+  //   BILLING_WEBHOOK_SECRET         webhook for the seller plan (/api/billing/webhook)
 }
