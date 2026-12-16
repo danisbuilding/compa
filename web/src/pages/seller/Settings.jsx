@@ -233,7 +233,7 @@ export default function Settings() {
         <button className="btn" onClick={savePay} disabled={busy === 'pay'}>{t('settings.savePayments')}</button>
       </div>
 
-      {me.plan?.billing && <PlanBlock plan={me.plan} />}
+      {me.plan && (me.plan.billing || PLAN_PREVIEW.includes(new URLSearchParams(location.search).get('plan'))) && <PlanBlock plan={me.plan} />}
 
       <div className="block">
         <p className="muted small">{t('settings.signedInAs', { email: s.login_email })}</p>
@@ -263,7 +263,9 @@ export default function Settings() {
 }
 
 // The yearly plan: where the account stands, and Stripe Checkout (Managed Payments) or the
-// customer page to change it. Shown only once billing is on.
+// customer page to change it. Shown only once billing is on, or (for DP's live test before
+// launch) on /seller?tab=settings&plan=preview and Stripe's return to it. Remove at launch.
+const PLAN_PREVIEW = ['preview', 'paid', 'cancelled'];
 function PlanBlock({ plan }) {
   const { t, lang } = useI18n();
   const { query } = useLocation();
