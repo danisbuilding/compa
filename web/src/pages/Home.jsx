@@ -209,7 +209,7 @@ function HowFilm({ steps }) {
 
 // Three promises in one carousel: each slide pairs a picture (a framed piece with its
 // placard, or a crop of the real buyer screens in web/public/home) with its copy.
-const SLIDE_EVERY = 5000;
+const SLIDE_EVERY = 10000;
 function Promises({ onDemo }) {
   const { t, lang } = useI18n();
   const { local } = useMoney();
